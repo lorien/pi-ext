@@ -105,9 +105,12 @@ agreeing on a plan before anything is changed.
 - `bash` is not restricted, so plan mode is a guardrail, not a sandbox.
 - Tool-set deltas persist in the session transcript but the mode's flags do
   not; a resume heals the active set (configured `edit`/`write` lost to a
-  stale delta are restored at startup, before checkpointing on enable, and
+  stale delta are restored at startup, before subtracting on enable, and
   unioned back on disable — with an honest off-notice when that fails).
-  See [ADR-0013](./spec/docs/adr/0013-plan-mode-resume-healing.md).
+  Restores are additive, so a tool that appears while the mode is applied
+  survives the lift. See
+  [ADR-0013](./spec/docs/adr/0013-plan-mode-resume-healing.md) and
+  [ADR-0017](./spec/docs/adr/0017-plan-mode-additive-tool-restore.md).
 
 ### Shortcut
 

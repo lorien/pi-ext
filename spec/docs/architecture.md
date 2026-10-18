@@ -90,13 +90,15 @@ split.
 `setActiveTools` deltas persist in the session transcript; plan mode's
 flags do not. A resume can therefore replay a "write tools removed" delta
 while the extension starts in normal mode, which previously stranded
-`edit`/`write` forever and corrupted the restore checkpoint. The extension
-now heals: on `session_start` (when not applied) and again before
-checkpointing on `enable`, any *configured* write tool missing from the
-active set is restored; `disable` unions the checkpoint with the configured
-write tools and the off-notice warns when a tool could not be brought
-back. A session deliberately configured without `edit`/`write` is never
-touched.
+`edit`/`write` forever. The extension now heals: on `session_start` (when
+not applied), before subtracting on `enable`, and on `disable`, any
+*configured* write tool missing from the active set is restored. There is
+no restore checkpoint: `enable` subtracts the write tools from whatever is
+active, and every restore is a union that adds the write tools back and
+leaves the rest of the set alone, so a tool that appears mid-mode (an MCP
+server connecting after `/reload`) survives the lift (ADR-0017). The
+off-notice warns when a tool could not be brought back. A session
+deliberately configured without `edit`/`write` is never touched.
 
 ## Plan-mode standing guideline (ADR-0014)
 

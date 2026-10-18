@@ -339,6 +339,11 @@ function makeMockPi(
     setActiveTools: (names: string[]) => {
       if (!options?.refuseRestore?.()) active = [...names];
     },
+    /** Simulate a tool that becomes available mid-session, e.g. an MCP server. */
+    registerTool: (name: string) => {
+      allTools.push(name);
+      active = [...active, name];
+    },
     ui,
   };
   const guidelines: string[] = [];
@@ -369,6 +374,7 @@ function makeMockPi(
           | undefined
       )?.messages ?? [],
     toggle: () => commands[0]?.handler({}, ctx),
+    addTool: (name: string) => api.registerTool(name),
   };
 }
 
@@ -396,7 +402,7 @@ describe("missingWriteTools", () => {
 });
 
 describe("withConfiguredWriteTools", () => {
-  test("unions a stale checkpoint with the configured write tools", () => {
+  test("unions a stale active set with the configured write tools", () => {
     assert.deepEqual(
       withConfiguredWriteTools(["read", "bash"], ["read", "bash", "edit", "write"]),
       ["read", "bash", "edit", "write"],
@@ -434,7 +440,7 @@ describe("resume healing (ADR-0013)", () => {
     assert.match(resumed.notifications[0] ?? "", /restored write tool/);
   });
 
-  test("enable after healing checkpoints the healthy set; disable restores it", async () => {
+  test("enable after healing subtracts the healthy set; disable unions it back", async () => {
     const all = ["read", "bash", "edit", "write"];
     const pi = makeMockPi(all, all);
     planModeExtension(pi.api);
@@ -463,6 +469,54 @@ describe("resume healing (ADR-0013)", () => {
     pi.toggle();
     const disabled = await pi.fireStart();
     assert.match(String(disabled?.message?.content ?? ""), /Warning: edit, write/);
+  });
+});
+
+describe("additive tool restore (ADR-0017)", () => {
+  test("a tool registered while applied survives the disable restore", async () => {
+    const all = ["read", "bash", "edit", "write"];
+    const pi = makeMockPi(all, all);
+    planModeExtension(pi.api);
+    await pi.fire("session_start");
+
+    pi.toggle();
+    await pi.fireStart(); // plan mode applied: write tools removed
+    assert.deepEqual(pi.activeTools(), ["read", "bash"]);
+
+    // an MCP server connects after /reload and its direct tool is activated
+    pi.addTool("mcp__jsonseo__google_search");
+    assert.deepEqual(pi.activeTools(), ["read", "bash", "mcp__jsonseo__google_search"]);
+
+    pi.toggle();
+    const disabled = await pi.fireStart();
+    assert.equal(disabled?.message?.customType, "plan-mode-off");
+    assert.deepEqual(pi.activeTools(), [
+      "read",
+      "bash",
+      "mcp__jsonseo__google_search",
+      "edit",
+      "write",
+    ]);
+  });
+
+  test("restoring never drops a tool the mode did not remove", async () => {
+    const all = ["read", "bash", "edit", "write"];
+    const pi = makeMockPi(all, all);
+    planModeExtension(pi.api);
+    await pi.fire("session_start");
+
+    pi.addTool("mcp__jsonseo__google_search");
+    pi.toggle();
+    await pi.fireStart();
+    pi.toggle();
+    await pi.fireStart();
+    assert.deepEqual(pi.activeTools(), [
+      "read",
+      "bash",
+      "mcp__jsonseo__google_search",
+      "edit",
+      "write",
+    ]);
   });
 });
 

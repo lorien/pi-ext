@@ -44,15 +44,17 @@
  * State is in memory only: a restart or session resume starts in normal
  * mode.
  *
- * Resumes heal the tool set (ADR-0013). `setActiveTools` deltas persist in
- * the session transcript, so a resume can replay a "write tools removed"
- * delta from a previous process while this process starts in normal mode —
- * edit/write would stay gone forever, and the next `enable` would
- * checkpoint the gutted set as the restore baseline. On `session_start`,
- * and again before checkpointing on `enable`, the extension restores any
- * configured write tool missing from the active set; the `disable` restore
- * unions the checkpoint with the configured write tools, and the off-notice
- * reports honestly when a write tool could not be brought back.
+ * Resumes heal the tool set (ADR-0013, ADR-0017). `setActiveTools` deltas
+ * persist in the session transcript, so a resume can replay a "write tools
+ * removed" delta from a previous process while this process starts in
+ * normal mode — edit/write would stay gone forever. On `session_start`,
+ * before subtracting on `enable`, and on `disable`, the extension restores
+ * any configured write tool missing from the active set. Restores are
+ * additive: `enable` subtracts the write tools from the active set and
+ * keeps no checkpoint, `disable` unions the write tools back, so a tool
+ * that appears mid-mode (an MCP server connecting after `/reload`) is
+ * never recorded away. The off-notice reports honestly when a write tool
+ * could not be brought back.
  *
  * A standing guideline rides the system prompt (ADR-0014). The one-time
  * hidden messages live at their transition point in the transcript, so
@@ -195,9 +197,9 @@ export function wantedGuideline(
 }
 
 /**
- * `names` plus every configured write tool — the restore set for `disable`.
- * Unioning (not just replaying the checkpoint) keeps a stale checkpoint
- * from permanently losing the write tools.
+ * `names` plus every configured write tool — the restore set for every
+ * heal. Unioning (not replacing) keeps a stale or partial active set from
+ * permanently losing the write tools, and leaves everything else in place.
  */
 export function withConfiguredWriteTools(
   names: string[],
@@ -323,7 +325,6 @@ export function planModeExtension(pi: ExtensionAPI): void {
   let appliedOn = false;
   /** Whether plan mode was ever applied in this session (per process). */
   let everApplied = false;
-  let toolsBeforePlan: string[] | undefined;
   let shortcutRegistered = false;
 
   /** The footer markup for the current desired/applied pair. */
@@ -346,7 +347,7 @@ export function planModeExtension(pi: ExtensionAPI): void {
     const allNames = pi.getAllTools().map((tool) => tool.name);
     const missing = missingWriteTools(active, allNames);
     if (missing.length === 0) return undefined;
-    pi.setActiveTools([...active, ...missing]);
+    pi.setActiveTools(withConfiguredWriteTools(active, allNames));
     return missing;
   }
 
@@ -399,16 +400,16 @@ export function planModeExtension(pi: ExtensionAPI): void {
     if (transition !== "none") {
       appliedOn = nextAppliedOn;
       if (transition === "enable") {
-        // Snapshot only a healthy set: heal first, so a stale delta cannot
-        // turn a gutted list into the restore baseline (ADR-0013).
+        // Heal first, then subtract. No checkpoint is taken, so a tool that
+        // appears while the mode is applied (an MCP server connecting after
+        // /reload) is never recorded away (ADR-0017).
         everApplied = true;
         healToolSet();
-        toolsBeforePlan = pi.getActiveTools();
-        pi.setActiveTools(withoutWriteTools(toolsBeforePlan));
-      } else if (toolsBeforePlan !== undefined) {
-        const allNames = pi.getAllTools().map((tool) => tool.name);
-        pi.setActiveTools(withConfiguredWriteTools(toolsBeforePlan, allNames));
-        toolsBeforePlan = undefined;
+        pi.setActiveTools(withoutWriteTools(pi.getActiveTools()));
+      } else {
+        // Union restore: bring back the configured write tools and keep
+        // everything that appeared or was enabled while the mode was applied.
+        healToolSet();
       }
       refreshStatus(ctx);
       result = transitionMessage(transition);
@@ -442,7 +443,7 @@ export function planModeExtension(pi: ExtensionAPI): void {
         pi.getAllTools().map((tool) => tool.name),
       );
       if (stillMissing.length > 0) {
-        content += `\n\nWarning: ${stillMissing.join(", ")} ${stillMissing.length === 1 ? "is" : "are"} configured but still inactive after the restore — the pre-plan tool checkpoint was stale.`;
+        content += `\n\nWarning: ${stillMissing.join(", ")} ${stillMissing.length === 1 ? "is" : "are"} configured but still inactive after the restore.`;
       }
     }
     return {

@@ -1,7 +1,7 @@
 # ADR-0013: Plan mode resume healing for the active tool set
 
 Date: 2026-09-24
-Status: accepted
+Status: accepted (revised by ADR-0017)
 
 ## Context
 
