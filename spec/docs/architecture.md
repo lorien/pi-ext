@@ -60,11 +60,11 @@ prompt-driven; no extension code runs it (ADR-0018).
   conventions out of its system prompt, and `max_turns: 20` bounds
   exploration. There is no `tools:` line, so the reviewer gets the
   session's tools; its read-only rule is a prompt rule, not a sandbox.
-- The reviewer answers with a verdict (`BLOCKERS` or `NO BLOCKERS`), the
-  resolved issue IDs, the open issues with stable IDs and a severity
-  (`BLOCKER`, `SHOULD-FIX`, `NIT`), owner decisions, and out-of-scope
-  follow-ups. A finding keeps its ID across rounds; the main agent keeps
-  the ledger.
+- The reviewer answers with `VERDICT: ACCEPTED` or `VERDICT: CHANGES
+  REQUIRED`, `DESIGN: OPEN` or `DESIGN: SETTLED`, the resolved issue IDs,
+  blockers only, execution notes, owner decisions, answers to the plan's
+  questions, and out-of-scope follow-ups. A finding keeps its ID across
+  rounds; the main agent keeps the ledger.
 - Round 1 spawns the reviewer in the background. That is deliberate: a
   foreground `Agent` result does not expose the agent id to the model,
   while a background result prints it. The main agent then calls
@@ -75,17 +75,20 @@ prompt-driven; no extension code runs it (ADR-0018).
   `max_turns` and `run_in_background` apply. The same reviewer remembers
   its earlier IDs, which is what lets it judge a rebuttal.
 - Every round sends the full plan, the ledger, the owner decisions, the
-  changes since the last round, and the fixes or rebuttals. A rebuttal
-  counts only when its reason is checkable and holds against the plan or
-  local files.
-- The loop stops on `VERDICT: NO BLOCKERS`, not on zero issues. Owner
-  decisions are asked and recorded first. Open should-fix items and nits
-  are then either fixed or accepted as risks; an accepted item keeps its
-  ID and gains `[ACCEPTED-RISK]`. The five-call cap includes repair and
-  acceptance rounds.
-- Out-of-scope suggestions go to follow-ups and do not block. After round
-  1, a new nit in untouched text is a follow-up; a new blocker anywhere
-  still counts.
+  questions, the design state, the changes since the last round, and the
+  fixes or rebuttals. A rebuttal counts only when its reason is checkable
+  and holds against the plan or local files. A rebuttal does not require a
+  plan edit.
+- The loop stops on `VERDICT: ACCEPTED`. Should-fix items and nits never
+  justify another revision; they are `EXECUTION-NOTES`. Once the reviewer
+  sets `DESIGN: SETTLED`, only a blocker can change the plan. The five-call
+  cap includes repair rounds.
+- A blocker must quote the code or plan text that supports it and state
+  what the reviewer checked to disprove it. Without that quote it becomes
+  an execution note, not a blocker.
+- Authors may add questions to the plan; the reviewer answers them under
+  `ANSWERS:` and does not treat them as findings.
+- Out-of-scope suggestions go to follow-ups and do not block.
 - If the id is lost, the main agent restarts the review once from round 1
   and says that the reviewer's memory is gone; the restart resets the
   ledger and the five-call budget. A second loss stops the loop.

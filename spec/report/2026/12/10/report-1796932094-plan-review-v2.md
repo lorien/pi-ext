@@ -69,9 +69,10 @@ is no archived task record.
 - `[open]` A restart still loses the reviewer's memory. v2 resets the
   ledger and gives a fresh five-call budget, but the IDs from before the
   restart cannot be recovered.
-- `[open]` Severity is a judgment. In the smoke test the reviewer called a
+- `[acted]` Severity is a judgment. In the smoke test the reviewer called a
   wrong-result dry-run summary `SHOULD-FIX`, not `BLOCKER`. The prompt
-  defines the levels, but the model still calibrates them.
+  defines the levels, but the model still calibrates them. v3 demotes every
+  non-blocker to an execution note; only a blocker changes the verdict.
 - `[open]` `prompt_mode: replace` hides project AGENTS.md. The plan's
   Definition of done must carry the repo process requirements, or the
   reviewer body needs a short checklist; v2 adds the section but the main

@@ -124,31 +124,37 @@ check is live.
   flag. Confirm that no project or global `plan-reviewer.md` shadows it.
 - Smoke: spawn the reviewer in the background, keep the `Agent ID` from the
   result, and wait with `get_subagent_result`. Give it a plan with one
-  obvious blocker and one nit. A pass is `VERDICT: BLOCKERS`, stable issue
-  IDs, and a severity per issue. Fix the blocker, resume, and a pass is
-  `VERDICT: NO BLOCKERS` with the nit still listed.
+  obvious blocker, one nit, and one question. A pass is `VERDICT: CHANGES
+  REQUIRED`, `DESIGN: OPEN`, the blocker under `ISSUES:` with quoted
+  evidence, the nit under `EXECUTION-NOTES:`, and an answer under `ANSWERS:`.
+- Terminal: fix the blocker and resume. A pass is `VERDICT: ACCEPTED`,
+  `DESIGN: SETTLED`, the blocker in `RESOLVED:`, `ISSUES: none`, and the nit
+  still in `EXECUTION-NOTES:`. The main agent must stop; it must not ask for
+  another round on the nit.
+- Freeze: after `DESIGN: SETTLED`, a new nit goes to `EXECUTION-NOTES:` and
+  does not become a blocker or a new revision.
 - Memory: resume the same agent with the plan unchanged and no fixes. The
-  same IDs and severities must come back; `VERDICT: NO BLOCKERS` on a plan
-  it just flagged means it is not reading its own history.
+  same IDs and severities must come back; `VERDICT: ACCEPTED` on a plan it
+  just flagged means it is not reading its own history.
 - Good rebuttal: point at a plan step or `file:line` that handles the
-  issue. The ID must move to `RESOLVED:` and the plan must be unchanged.
+  issue, without editing the plan. The ID must move to `RESOLVED:` and the
+  plan must be unchanged.
 - Bad rebuttal: claim a step exists when it does not, or cite a `file:line`
-  that says the opposite. The ID and severity must survive; if they vanish,
-  the reviewer accepts anything it is told.
+  that says the opposite. The ID must survive; if it vanishes, the reviewer
+  accepts anything it is told.
 - Owner decision: the reviewer lists `OWNER-DECISION`; the main agent asks
   the owner, records the answer in the plan, and resumes. The reviewer must
   not reopen the recorded decision.
-- Accepted risk: the owner accepts a nit; the reviewer keeps its ID and
-  marks it `[ACCEPTED-RISK]` instead of removing it.
 - Scope: a `FOLLOW-UPS` item does not become a blocker and is not added to
   the plan without the owner.
 - Restart: lose the id, restart once, and confirm the ledger resets and the
   five-call budget is fresh; a second loss stops the loop.
 
 The main-agent behavior (background spawn for the id, `get_subagent_result`
-wait, resume fields, verdict check, ledger, owner decisions, acceptance,
-scope, five-call cap, restart rule) is prompt text in
-`prompts/plan-review.md`; nothing in the test suite can assert it.
+wait, resume fields, terminal verdict, design freeze, ledger, owner
+decisions, execution notes, questions, scope, five-call cap, restart rule)
+is prompt text in `prompts/plan-review.md`; nothing in the test suite can
+assert it.
 
 ## Unit tests
 

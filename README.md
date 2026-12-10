@@ -155,21 +155,20 @@ the only way to change it. Some terminals and window managers intercept
 `/plan-review` runs a review loop over the plan you have just discussed in the
 conversation. You type the command; the main agent does the rest.
 
-- The main agent echoes the plan with its goal, in-scope and out-of-scope
-  work, owner decisions, steps, verification, rollback, and definition of
-  done, then spawns the `plan-reviewer` subagent. It keeps a ledger of issue
-  IDs across rounds. The reviewer lists issues with stable IDs and a
-  severity: blocker, should-fix, or nit. The main agent amends the plan or
-  gives a checkable reason why an issue is not real, and the same reviewer
-  looks again. Because it is the same agent, it remembers its earlier
-  complaints and can judge the answers.
+- The main agent echoes the plan with goal, in-scope and out-of-scope work,
+  owner decisions, steps, verification, rollback, definition of done, and
+  optional questions for the reviewer. It keeps a ledger of issue IDs across
+  rounds. The reviewer answers with `VERDICT: ACCEPTED` or `CHANGES
+  REQUIRED`, a design state, resolved IDs, blockers only, execution notes,
+  owner decisions, answers, and out-of-scope follow-ups. The main agent
+  amends the plan or gives a checkable reason, and the same reviewer looks
+  again. Because it is the same agent, it remembers its earlier complaints.
 - The reviewer is pinned to `opencode-go/hy4-flash` with high thinking. Change
   the model in [`agents/plan-reviewer.md`](./agents/plan-reviewer.md); a model
   passed to the `Agent` call does not override the file.
-- The loop stops when the reviewer reports `VERDICT: NO BLOCKERS`, not when
-  every issue is gone. Open should-fix items and nits are reported; the main
-  agent asks whether to fix them or accept them as risks. An accepted risk
-  stays in the record with `[ACCEPTED-RISK]` and its issue ID.
+- The loop stops on `VERDICT: ACCEPTED`. Should-fix items and nits never
+  trigger another revision; they are recorded as execution notes. Once the
+  reviewer sets `DESIGN: SETTLED`, only a blocker can change the plan.
 - Out-of-scope suggestions go to a follow-up list and do not block the plan.
   A recorded owner decision is settled; the reviewer does not reopen it.
 - The loop is capped at five `Agent` calls. If blockers remain after the
