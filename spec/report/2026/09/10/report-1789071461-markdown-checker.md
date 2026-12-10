@@ -44,9 +44,10 @@
   `conventions.md`; nothing verifies that the two agree. If a rule is
   added or reworded there, the checker must be updated by hand. The
   failure mode is silent: a rule that is documented but not checked.
-- `[open]` `spec/skills/` and `spec/report/` are exempt from the level-1
+- `[acted]` `spec/skills/` and `spec/report/` are exempt from the level-1
   heading rule. The exemption is by path prefix, so a new directory with
-  an upstream-fixed format needs the same treatment.
+  an upstream-fixed format needs the same treatment. Added `agents/` and
+  `prompts/` on 2026-12-10 (ADR-0006 revised).
 - `[open]` Nothing runs the checks automatically. `npm run check` is
   manual, and no hook or CI workflow exists. Deliberate, per the owner,
   but the gate is only as reliable as the person or agent remembering.

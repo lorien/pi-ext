@@ -1,7 +1,7 @@
 # ADR-0006: Markdown checker
 
 Date: 2026-09-10
-Status: accepted
+Status: accepted (revised 2026-12-10: resource-file exemptions)
 
 ## Context
 
@@ -38,14 +38,20 @@ at all and the ban would silently never fire. This was verified directly —
 the same table source yields zero table nodes without the plugin and one
 with it.
 
-Two exemptions, because the structure of those files is fixed upstream
+Four exemptions, because the structure of those files is fixed upstream
 rather than by our conventions:
 
 - `spec/skills/` — copied verbatim from the bootstrap procedure.
 - `spec/report/` — a report's first line is mandated by
   `report_tracking.md`, so it begins at level 2.
+- `agents/` — a subagent file starts with frontmatter parsed by
+  `@tintinweb/pi-subagents`; its body is a system prompt, not a document.
+- `prompts/` — a prompt template starts with frontmatter parsed by pi and
+  its body is the expanded prompt.
 
-Only the heading rule is waived for them; the other rules still apply.
+The last two were added on 2026-12-10, when the package began shipping the
+plan-review resources. Only the heading rule is waived for them; the other
+rules still apply.
 
 No git hook is added. The checks run when a person or an agent runs
 `npm run check`, and can be wired into continuous integration later. This

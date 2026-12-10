@@ -113,6 +113,34 @@ and that the next prompt restores both tools and answers as an agent
 free to act. Toggle twice without a prompt in between and confirm the
 status returns to `[NORMAL]`.
 
+### Plan review
+
+The `/plan-review` loop needs `pi install npm:@tintinweb/pi-subagents` and a
+restart. Its resources are static markdown, so there is no unit test; the
+check is live.
+
+- `/reload`, then `/agents`: `plan-reviewer` is listed with
+  `opencode-go/hy4-flash`, a package badge, and no unavailable or fallback
+  flag. Confirm that no project or global `plan-reviewer.md` shadows it.
+- Smoke: spawn the reviewer in the background, keep the `Agent ID` from the
+  result, and wait with `get_subagent_result`. Prompt it with "review this
+  plan: add a --dry-run flag to the CLI, no tests planned". A pass is a
+  numbered list or exactly `NO ISSUES`; which issues it finds is not part of
+  the pass.
+- Memory: resume the same agent with the plan unchanged and no fixes. It
+  must list the same complaints again; `NO ISSUES` on a plan it just
+  flagged means it is not reading its own history.
+- Good rebuttal: point at a plan step that already handles the issue. The
+  issue must disappear from the next list and the plan must be unchanged.
+- Bad rebuttal: claim a step exists when it does not, or cite a file:line
+  that says the opposite. The complaint must survive; if it vanishes, the
+  reviewer accepts anything it is told.
+
+The main-agent behavior (background spawn for the id, `get_subagent_result`
+wait, resume fields, exact-answer check, five-call cap, restart rule) is
+prompt text in `prompts/plan-review.md`; nothing in the test suite can
+assert it.
+
 ## Unit tests
 
 The suite runs on the test runner built into Node; the choice and its

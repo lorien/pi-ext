@@ -44,9 +44,10 @@ Before every commit, run the local-content check in `testing.md`.
 - Enforcement: `npm run check:md` checks the line cap, the table ban, the
   single level-1 heading rule, and the language tag on fenced blocks. It
   is AST-based, so a `|` inside a code fence is not mistaken for a table.
-- `spec/skills/` and `spec/report/` are exempt from the heading rule
-  only, because their structure is fixed upstream; see
-  `adr/0006-markdown-checker.md`.
+- `spec/skills/`, `spec/report/`, `agents/`, and `prompts/` are exempt
+  from the heading rule only, because their structure is fixed upstream;
+  see `adr/0006-markdown-checker.md`. The line cap, table ban, and fence
+  language rule still apply to them.
 
 ## Documents
 
@@ -68,6 +69,10 @@ Before every commit, run the local-content check in `testing.md`.
   `spec/skills/report_tracking.md`.
 - `spec/skills/` holds the workflow files. They are copied verbatim from
   the bootstrap procedure and are not renamed or edited.
+- `agents/` and `prompts/` hold package resources, not documents. Their
+  frontmatter is parsed by pi or `@tintinweb/pi-subagents`, so its shape is
+  fixed by that consumer; the body is prose for the model. They follow the
+  line cap and the fence rules, but carry no document title.
 - File names are lower-case kebab-case: `0001-configuration-source.md`.
 - Describe the intended design. Never record a known defect as if it were
   a design decision; add a task to `plan.md` instead.

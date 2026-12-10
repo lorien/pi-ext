@@ -23,7 +23,15 @@
     ],
     "skills": [
       "./skills"
-    ]
+    ],
+    "prompts": [
+      "./prompts/*.md"
+    ],
+    "subagents": {
+      "agents": [
+        "./agents"
+      ]
+    }
   },
   "peerDependencies": {
     "@earendil-works/pi-ai": "*",

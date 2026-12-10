@@ -1,9 +1,11 @@
 # Overview
 
-pi-ext is a pi package: one repository that ships pi extensions and skills.
-An extension is a TypeScript module that adds tools, commands, flags, or
-interface elements to pi. A skill is a directory containing a `SKILL.md`
-that teaches pi a procedure.
+pi-ext is a pi package: one repository that ships pi extensions, skills,
+prompt templates, and subagent definitions. An extension is a TypeScript
+module that adds tools, commands, flags, or interface elements to pi. A skill
+is a directory containing a `SKILL.md` that teaches pi a procedure. A prompt
+template is a markdown file exposed as a slash command. A subagent definition
+is a markdown file read by `@tintinweb/pi-subagents`.
 
 ## Purpose
 
@@ -27,14 +29,16 @@ source with no build step.
 - Documentation describes the intended design. Defects are recorded as
   tasks in `plan.md`, never described as design; see `conventions.md`.
 - Distribution is git-only. The package is installed from a local checkout
-  or from a git reference; it is not published to npm.
+  or from a git reference; it is not published to npm. The `/plan-review`
+  loop needs `@tintinweb/pi-subagents`, which is a separate installed
+  package, not a dependency of this one.
 
 ## Repository layout
 
 - `package.json` — pi manifest. Declares the package name, the `pi`
-  extension and skill directories, the peer dependencies on pi, and the
-  development dependencies and scripts (`check`, `check:md`, `format`,
-  `lint`, `test`, `typecheck`).
+  extension, skill, prompt and subagent directories, the peer dependencies
+  on pi, and the development dependencies and scripts (`check`, `check:md`,
+  `format`, `lint`, `test`, `typecheck`).
 - `tools/` — repository checks that are not part of the extension.
   `check-md.mjs` is the markdown checker; see
   `adr/0006-markdown-checker.md`.
@@ -47,6 +51,13 @@ source with no build step.
   the extension reads at load. `plan-mode.ts` adds the `/plan` read-only
   mode and reads its message texts from `plan-mode-prompt.txt` and
   `plan-mode-off-prompt.txt` beside it.
+- `agents/` — subagent definitions read by `@tintinweb/pi-subagents`.
+  `plan-reviewer.md` is the reviewer behind `/plan-review`; the package
+  manifest declares the directory under `pi.subagents`. Package agents load
+  only when pi-subagents is installed, and rank below every agent file in
+  the project or agent directory.
+- `prompts/` — prompt templates exposed as slash commands. `plan-review.md`
+  is `/plan-review`; the manifest declares the directory under `pi.prompts`.
 - `deprecated/` — extensions that are no longer shipped, kept for
   reference and re-enablement by hand. The pi manifest does not declare
   this directory, so nothing in it is loaded. It currently holds the

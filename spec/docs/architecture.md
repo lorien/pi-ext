@@ -1,7 +1,9 @@
 # Architecture
 
 The repository ships one extension: plan mode, defined in
-`extensions/plan-mode.ts`. This document describes its intended design.
+`extensions/plan-mode.ts`. It also ships a prompt template and a subagent
+definition consumed by pi and `@tintinweb/pi-subagents`. This document
+describes their intended design.
 
 The `zai_web_search` extension was retired and moved to `deprecated/`;
 see `adr/0016-deprecate-zai-web-search.md`. The design decisions it
@@ -25,6 +27,61 @@ layer. Keeping the helpers exported and free of pi state is what makes
 the extension testable; see `testing.md`. `resolveZaiKey()` in the
 retired `deprecated/zai-web-search.ts` was the original model for this
 split.
+
+## Package resources
+
+Besides the extension, the package ships two resources declared under the
+same `pi` key:
+
+- `prompts/plan-review.md` is a prompt template exposed as `/plan-review`.
+- `agents/plan-reviewer.md` is a subagent definition addressed as
+  `plan-reviewer`.
+
+pi reads `extensions`, `skills`, `prompts`, and `themes`. A package that
+has a `pi` key gets no convention-directory fallback, so both paths are
+listed explicitly. `pi.subagents` is unknown to pi and read only by
+`@tintinweb/pi-subagents`. The agent exists only when pi-subagents is
+installed, and package agents rank below every agent file in the project
+or agent directory. The package does not depend on pi-subagents: its other
+resources load without it.
+
+The two files are resources, not documents: their frontmatter is parsed by
+their consumer. `agents/` and `prompts/` are therefore exempt from the
+markdown title rule (ADR-0006), while the line cap still applies.
+
+## Plan review loop
+
+`/plan-review` expands to a protocol the main agent follows. The loop is
+prompt-driven; no extension code runs it (ADR-0018).
+
+- The reviewer is `agents/plan-reviewer.md`, pinned to
+  `opencode-go/hy4-flash` with high thinking. Frontmatter wins over a model
+  passed to the `Agent` call. `prompt_mode: replace` keeps project
+  conventions out of its system prompt, and `max_turns: 20` bounds
+  exploration. There is no `tools:` line, so the reviewer gets the
+  session's tools; its read-only rule is a prompt rule, not a sandbox.
+- Round 1 spawns the reviewer in the background. That is deliberate: a
+  foreground `Agent` result does not expose the agent id to the model,
+  while a background result prints it. The main agent then calls
+  `get_subagent_result` with `wait: true` to block for the answer.
+- Later rounds resume by id with `run_in_background: false`.
+  `subagent_type` and `description` are required by the tool schema even
+  though resume ignores their values; only `prompt`, `max_turns` and
+  `run_in_background` apply. The same reviewer remembers its earlier
+  issues, which is what lets it judge a rebuttal.
+- Every round sends the full plan, not a diff.
+- The loop stops when the answer body, after the tool's wrapper, is exactly
+  `NO ISSUES`. A token inside a longer answer is an issue list. A malformed
+  answer gets one repair round, and a repair counts against the five-call
+  cap.
+- If the id is lost, the main agent restarts the review once from round 1
+  and says that the reviewer's memory is gone; a second loss stops the
+  loop. No handle is guessed and no fresh reviewer is spawned quietly.
+- No plan or review files. pi-subagents still writes its own session
+  records and `.output` transcripts by default.
+
+The loop is a rule set for the model, not enforcement: the round cap, one
+call per turn, and the read-only reviewer rule are prompt rules.
 
 ## Plan mode
 

@@ -6,6 +6,8 @@ A [pi](https://pi.dev) package hosting custom extensions and skills.
 
 - Extension `plan-mode` — a `/plan` toggle for a read-only exploring and
   analysis mode.
+- Prompt `/plan-review` — a review loop with the `plan-reviewer` subagent.
+- Subagent `plan-reviewer` — reviews a plan on `opencode-go/hy4-flash`.
 - Skills — none yet. Skills live in [`skills/`](./skills).
 
 The `zai_web_search` extension (live web search via the z.ai REST API) is
@@ -16,8 +18,12 @@ by the package.
 
 ```text
 pi-ext/
-├── package.json          # pi manifest (declares extensions + skills)
+├── package.json          # pi manifest (extensions, skills, prompts, agents)
 ├── tsconfig.json
+├── agents/
+│   └── plan-reviewer.md  # subagent for /plan-review
+├── prompts/
+│   └── plan-review.md    # the /plan-review prompt template
 ├── extensions/
 │   ├── plan-mode-guideline-off.txt
 │   ├── plan-mode-guideline-on.txt
@@ -52,6 +58,18 @@ pi install git:github.com/<you>/pi-ext
 ```
 
 After installing, run `/reload` (or restart pi) so the extensions load.
+
+The `/plan-review` loop additionally needs
+[`@tintinweb/pi-subagents`](https://github.com/tintinweb/pi-subagents), which
+supplies the `Agent` tool and loads the package's subagent:
+
+```bash
+pi install npm:@tintinweb/pi-subagents
+```
+
+It requires pi 1.1.0 or newer. Install it once, then restart pi. Without it,
+the other extensions and skills still load and `/plan-review` has no `Agent`
+tool to call.
 
 ## Plan mode
 
@@ -131,6 +149,35 @@ to the default. The shortcut cannot be changed through `keybindings.json`,
 because extension shortcuts are not addressable there, so this setting is
 the only way to change it. Some terminals and window managers intercept
 `alt+space`; pick another key if the shortcut does nothing.
+
+## Plan review
+
+`/plan-review` runs a review loop over the plan you have just discussed in the
+conversation. You type the command; the main agent does the rest.
+
+- The main agent echoes the plan, spawns the `plan-reviewer` subagent, and
+  gives it the plan, the agreed goal, and the constraints. The reviewer lists
+  issues, the main agent amends the plan or gives a checkable reason why an
+  issue is not real, and the same reviewer looks again. Because it is the same
+  agent, it remembers its earlier complaints and can judge the answers.
+- The reviewer is pinned to `opencode-go/hy4-flash` with high thinking. Change
+  the model in [`agents/plan-reviewer.md`](./agents/plan-reviewer.md); a model
+  passed to the `Agent` call does not override the file.
+- The loop ends when the reviewer answers exactly `NO ISSUES`, or after five
+  `Agent` calls. If issues remain after the fifth, the main agent reports them
+  instead of pretending they were resolved.
+- If the reviewer's id is lost, for example after a compaction, the main agent
+  restarts the review once and says that the reviewer's memory of earlier
+  rounds is gone. A second loss stops the loop.
+- No plan or review files are created. The plan travels as text in the agent
+  prompt. pi-subagents still writes its own session records and `.output`
+  transcripts on disk by default, as it does for any subagent.
+- The reviewer gets the session's tools, including write and shell tools. Its
+  "do not modify anything" rule is a prompt rule, not a sandbox.
+- The command needs `@tintinweb/pi-subagents` (see [Install](#install)).
+
+To include the reviewer's spend in `/cost`, open `/agents`, then `Settings`,
+and turn on `Report usage to session`.
 
 ## Development
 

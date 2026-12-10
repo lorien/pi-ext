@@ -9,9 +9,10 @@ const ROOT = ".";
 const SKIP_DIRS = new Set([".git", "node_modules"]);
 
 // Files whose structure is fixed upstream rather than by our conventions: the
-// workflow files are copied verbatim, and a report's first line is mandated by
-// report_tracking.md. The title rule does not apply to them.
-const NO_TITLE_RULE = [/^spec\/skills\//, /^spec\/report\//];
+// workflow files are copied verbatim, a report's first line is mandated by
+// report_tracking.md, and package resources start with the frontmatter their
+// consumer parses. The title rule does not apply to them.
+const NO_TITLE_RULE = [/^spec\/skills\//, /^spec\/report\//, /^agents\//, /^prompts\//];
 
 const hasTitleRule = (file) => !NO_TITLE_RULE.some((pattern) => pattern.test(file));
 
