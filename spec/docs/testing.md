@@ -149,12 +149,19 @@ check is live.
   the plan without the owner.
 - Restart: lose the id, restart once, and confirm the ledger resets and the
   five-call budget is fresh; a second loss stops the loop.
+- Compatibility: spawn the v3 reviewer with a caller prompt that pins the
+  v2 format. A pass is v2 output, not v3. This is the rurex regression.
+- Fresh ledger: give a fresh reviewer a ledger with I1 and I2. It must reuse
+  those IDs and mark the resolved ones under `RESOLVED:`.
+- Turn limit: if the tool result header says `turn limit`, resume the same
+  reviewer with "finish your answer"; that continuation is a call but not a
+  new review round.
 
 The main-agent behavior (background spawn for the id, `get_subagent_result`
 wait, resume fields, terminal verdict, design freeze, ledger, owner
-decisions, execution notes, questions, scope, five-call cap, restart rule)
-is prompt text in `prompts/plan-review.md`; nothing in the test suite can
-assert it.
+decisions, execution notes, questions, scope, compatibility, fresh ledger,
+turn-limit continuation, five-call cap, restart rule) is prompt text in
+`prompts/plan-review.md`; nothing in the test suite can assert it.
 
 ## Unit tests
 

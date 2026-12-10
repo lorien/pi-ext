@@ -29,8 +29,9 @@ Protocol:
    `get_subagent_result({ agent_id: "<id>", wait: true })`. Round 1 is not
    finished until that call returns the reviewer's answer. If the wait is
    interrupted, call it again with the same id; do not start another reviewer.
-3. Keep a ledger in the chat: one line per issue ID with its status, for
-   example `I1 open`, `I2 resolved`, `I3 owner-decision`. For every open
+3. Keep a ledger in the chat: one line per issue ID with its status and a
+   one-line claim, for example `I1 open — <claim>`, `I2 resolved — <claim>`,
+   `I3 owner-decision — <question>`. For every open
    issue, either amend the plan or give a reason that is true and checkable:
    a plan step, a file:line, the goal and constraints, a recorded owner
    decision, or a fact, definition or law that holds independently of this
@@ -50,15 +51,19 @@ Protocol:
    `VERDICT: CHANGES REQUIRED` or `VERDICT: ACCEPTED`, then `DESIGN: OPEN` or
    `DESIGN: SETTLED`, then `RESOLVED:` and `ISSUES:` (or `ISSUES: none`);
    `EXECUTION-NOTES:`, `OWNER-DECISIONS:`, `ANSWERS:`, and `FOLLOW-UPS:` are
-   optional. Anything else is malformed and gets the repair round. A round is
-   one `Agent` call. A review round carries the plan, ledger, fixes and
-   rebuttals. A repair round quotes the broken answer and asks for a complete
-   answer. Both count, so five rounds means five calls.
-6. Repair: if an answer is cut short or malformed, resume the same reviewer
-   once with the broken answer quoted and a request for a complete answer.
-   If the second answer is broken too, report the round as malformed and
-   stop. If blockers remain after the fifth round, stop and say they are
-   unresolved.
+   optional. If the tool result header contains `turn limit`, the answer is
+   cut off, not malformed: resume the same reviewer with "finish your
+   answer" before judging the format. A continuation counts as one `Agent`
+   call but not as a new review round. Otherwise anything that does not match
+   the shape is malformed and gets the repair round. A round is one `Agent`
+   call. A review round carries the plan, ledger, fixes and rebuttals. A
+   repair round quotes the broken answer and asks for a complete answer. All
+   calls count, so the cap is five calls in total.
+6. Repair: if an answer is malformed and the tool header does not say
+   `turn limit`, resume the same reviewer once with the broken answer quoted
+   and a request for a complete answer. If the second answer is broken too,
+   report the round as malformed and stop. If blockers remain after the fifth
+   round, stop and say they are unresolved.
 7. Owner decisions: if the reviewer lists `OWNER-DECISIONS`, ask me the
    question in plain language, record my exact answer in the plan's Owner
    decisions section, and resume. If I accept a blocker as a risk, record

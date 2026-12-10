@@ -57,7 +57,7 @@ prompt-driven; no extension code runs it (ADR-0018).
 - The reviewer is `agents/plan-reviewer.md`, pinned to
   `opencode-go/hy4-flash` with high thinking. Frontmatter wins over a model
   passed to the `Agent` call. `prompt_mode: replace` keeps project
-  conventions out of its system prompt, and `max_turns: 20` bounds
+  conventions out of its system prompt, and `max_turns: 30` bounds
   exploration. There is no `tools:` line, so the reviewer gets the
   session's tools; its read-only rule is a prompt rule, not a sandbox.
 - The reviewer answers with `VERDICT: ACCEPTED` or `VERDICT: CHANGES
@@ -65,6 +65,9 @@ prompt-driven; no extension code runs it (ADR-0018).
   blockers only, execution notes, owner decisions, answers to the plan's
   questions, and out-of-scope follow-ups. A finding keeps its ID across
   rounds; the main agent keeps the ledger.
+- If the caller specifies an answer format or field names, the reviewer
+  follows the caller over the default v3 format. A fresh reviewer with a
+  supplied ledger reuses its IDs and populates `RESOLVED` from the ledger.
 - Round 1 spawns the reviewer in the background. That is deliberate: a
   foreground `Agent` result does not expose the agent id to the model,
   while a background result prints it. The main agent then calls
@@ -81,8 +84,11 @@ prompt-driven; no extension code runs it (ADR-0018).
   plan edit.
 - The loop stops on `VERDICT: ACCEPTED`. Should-fix items and nits never
   justify another revision; they are `EXECUTION-NOTES`. Once the reviewer
-  sets `DESIGN: SETTLED`, only a blocker can change the plan. The five-call
-  cap includes repair rounds.
+  sets `DESIGN: SETTLED`, only a blocker can change the plan.
+- If the tool result header says the run hit the turn limit, the main agent
+  resumes the same reviewer with "finish your answer" before judging the
+  format. A continuation counts as one `Agent` call but not as a new review
+  round. The five-call cap includes repairs and continuations.
 - A blocker must quote the code or plan text that supports it and state
   what the reviewer checked to disprove it. Without that quote it becomes
   an execution note, not a blocker.

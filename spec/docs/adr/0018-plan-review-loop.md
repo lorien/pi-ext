@@ -1,8 +1,8 @@
 # ADR-0018: Plan review loop
 
 Date: 2026-12-10
-Status: accepted (revised 2026-12-10: terminal verdict, design freeze,
-execution notes)
+Status: accepted (revised 2026-12-10: caller formats, 30 turns, supplied
+ledger, turn-limit continuation)
 
 ## Context
 
@@ -27,6 +27,14 @@ caveat. It proposed a terminal format: verdict first, only blockers
 justify changes, wording nits become execution notes, and an accepted
 review says no further rounds.
 
+A third real use exposed the rollout problem. The v3 agent met a v2 caller;
+its valid answer was rejected as malformed and the repair round forced the
+old vocabulary. The agent file reloads per spawn, while the running session
+kept the prompt template it loaded at start. Both real reviews also hit the
+20-turn cap. The reviewer now follows a caller-specified format, a fresh
+reviewer can be given a ledger, and a turn-limit cutoff is continued rather
+than repaired.
+
 ## Decision
 
 Ship `/plan-review` as a prompt template that the main agent follows. No
@@ -34,12 +42,18 @@ extension code runs the loop.
 
 - The reviewer is the package agent `plan-reviewer`, pinned to
   `opencode-go/hy4-flash` with high thinking, `prompt_mode: replace`, and
-  `max_turns: 20`. It has no tool allowlist; its read-only rule is a
+  `max_turns: 30`. It has no tool allowlist; its read-only rule is a
   prompt rule.
 - The reviewer answers with `VERDICT: ACCEPTED` or `VERDICT: CHANGES
   REQUIRED`, a `DESIGN: OPEN` or `DESIGN: SETTLED` line, the resolved
   IDs, blockers only, execution notes, owner decisions, answers to the
   plan's questions, and out-of-scope follow-ups.
+- If the caller's prompt specifies an answer format or field names, the
+  reviewer follows that format over the default v3 format. The v3 format
+  remains the default for `/plan-review`.
+- A fresh reviewer may be given a prior issue ledger. It reuses those IDs,
+  treats the ledger as the prior list, and populates `RESOLVED` from it. A
+  fresh reviewer with no ledger starts at I1.
 - `VERDICT: ACCEPTED` means no blockers remain, the design is settled,
   and the loop stops. Should-fix items and nits never justify another
   revision; they are `EXECUTION-NOTES` to carry into the run.
@@ -63,13 +77,18 @@ extension code runs the loop.
 - Later rounds resume the same reviewer by id with
   `run_in_background: false`. `subagent_type` and `description` stay in
   the call because the schema requires them, although resume ignores
-  their values. The shared session is what lets the reviewer reuse issue
-  IDs and judge whether a rebuttal answered its own earlier issue.
+  their values. The shared session lets a resumed reviewer reuse its own
+  IDs and judge whether a rebuttal answered its earlier issue; a fresh
+  reviewer gets the same continuity from the caller-supplied ledger.
 - Every round carries the full plan, the ledger, the owner decisions,
   the questions, the design state, the changes since the last review,
   and the fixes or rebuttals.
-- The cap is five `Agent` calls, repair rounds included. One call per
-  turn.
+- If the tool result header says the run hit the turn limit, the main
+  agent resumes the same reviewer with "finish your answer" before judging
+  the format. A continuation counts as one `Agent` call but not as a new
+  review round.
+- The cap is five `Agent` calls, repairs and continuations included. One
+  call per turn.
 - If the id is lost, the main agent restarts the review once from round 1
   and says that the reviewer's memory is gone. The restart resets the
   ledger and gets a fresh five-call budget. A second loss stops the loop.
@@ -84,9 +103,13 @@ extension code runs the loop.
 - **Keep `NO BLOCKERS` with an acceptance round.** The second manual run
   plateaued at two or three non-blockers and kept producing revisions.
   The acceptance round itself creates another round.
-- **A fresh reviewer every round.** A new agent re-derives issues from
-  scratch, cannot reuse IDs, and cannot tell whether a rebuttal answered
-  the issue it raised.
+- **Force every caller to the v3 format.** The rurex caller pinned v2 and
+  rejected a valid v3 answer as malformed. A compatibility rule is cheaper
+  than rewriting every caller before the agent can be used.
+- **A fresh reviewer every round with no ledger.** A new agent re-derives
+  issues from scratch, cannot reuse IDs, and cannot tell whether a
+  rebuttal answered the issue it raised. A fresh reviewer with a supplied
+  ledger is supported.
 - **A judge subagent for disputes.** The split in the first manual run
   was missing owner context, not tone. A judge would not have that
   context either. A recorded owner decision does.
@@ -113,6 +136,11 @@ extension code runs the loop.
   is a prompt rule, not a sandbox.
 - The reviewer's spend is outside `/cost` unless usage reporting is
   enabled in `/agents` settings.
+- The caller-format override is a prompt rule. A caller that pins an old
+  format keeps the weaker convergence rules of that format.
+- Thirty turns cost more than twenty, but both real reviews hit twenty.
+- A turn-limit continuation depends on the main agent noticing the header
+  text; that is a prompt rule, not enforcement.
 - A restart loses the reviewer's memory, so a rebuttal from before the
   restart is no longer judged against the issue that prompted it.
 - An owner decision is only as good as its record. If it is not written

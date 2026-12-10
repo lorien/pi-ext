@@ -166,6 +166,10 @@ conversation. You type the command; the main agent does the rest.
 - The reviewer is pinned to `opencode-go/hy4-flash` with high thinking. Change
   the model in [`agents/plan-reviewer.md`](./agents/plan-reviewer.md); a model
   passed to the `Agent` call does not override the file.
+- The reviewer follows an answer format the caller specifies; the v3 format
+  is the default. A fresh reviewer can be given the issue ledger and reuses
+  its IDs. It has 30 turns; a turn-limit cutoff is continued, not treated as
+  a format error.
 - The loop stops on `VERDICT: ACCEPTED`. Should-fix items and nits never
   trigger another revision; they are recorded as execution notes. Once the
   reviewer sets `DESIGN: SETTLED`, only a blocker can change the plan.
