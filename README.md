@@ -155,20 +155,30 @@ the only way to change it. Some terminals and window managers intercept
 `/plan-review` runs a review loop over the plan you have just discussed in the
 conversation. You type the command; the main agent does the rest.
 
-- The main agent echoes the plan, spawns the `plan-reviewer` subagent, and
-  gives it the plan, the agreed goal, and the constraints. The reviewer lists
-  issues, the main agent amends the plan or gives a checkable reason why an
-  issue is not real, and the same reviewer looks again. Because it is the same
-  agent, it remembers its earlier complaints and can judge the answers.
+- The main agent echoes the plan with its goal, in-scope and out-of-scope
+  work, owner decisions, steps, verification, rollback, and definition of
+  done, then spawns the `plan-reviewer` subagent. It keeps a ledger of issue
+  IDs across rounds. The reviewer lists issues with stable IDs and a
+  severity: blocker, should-fix, or nit. The main agent amends the plan or
+  gives a checkable reason why an issue is not real, and the same reviewer
+  looks again. Because it is the same agent, it remembers its earlier
+  complaints and can judge the answers.
 - The reviewer is pinned to `opencode-go/hy4-flash` with high thinking. Change
   the model in [`agents/plan-reviewer.md`](./agents/plan-reviewer.md); a model
   passed to the `Agent` call does not override the file.
-- The loop ends when the reviewer answers exactly `NO ISSUES`, or after five
-  `Agent` calls. If issues remain after the fifth, the main agent reports them
-  instead of pretending they were resolved.
+- The loop stops when the reviewer reports `VERDICT: NO BLOCKERS`, not when
+  every issue is gone. Open should-fix items and nits are reported; the main
+  agent asks whether to fix them or accept them as risks. An accepted risk
+  stays in the record with `[ACCEPTED-RISK]` and its issue ID.
+- Out-of-scope suggestions go to a follow-up list and do not block the plan.
+  A recorded owner decision is settled; the reviewer does not reopen it.
+- The loop is capped at five `Agent` calls. If blockers remain after the
+  fifth, the main agent reports them instead of pretending they were
+  resolved.
 - If the reviewer's id is lost, for example after a compaction, the main agent
   restarts the review once and says that the reviewer's memory of earlier
-  rounds is gone. A second loss stops the loop.
+  rounds is gone. A restart resets the ledger and gets a fresh five-call
+  budget. A second loss stops the loop.
 - No plan or review files are created. The plan travels as text in the agent
   prompt. pi-subagents still writes its own session records and `.output`
   transcripts on disk by default, as it does for any subagent.

@@ -60,23 +60,35 @@ prompt-driven; no extension code runs it (ADR-0018).
   conventions out of its system prompt, and `max_turns: 20` bounds
   exploration. There is no `tools:` line, so the reviewer gets the
   session's tools; its read-only rule is a prompt rule, not a sandbox.
+- The reviewer answers with a verdict (`BLOCKERS` or `NO BLOCKERS`), the
+  resolved issue IDs, the open issues with stable IDs and a severity
+  (`BLOCKER`, `SHOULD-FIX`, `NIT`), owner decisions, and out-of-scope
+  follow-ups. A finding keeps its ID across rounds; the main agent keeps
+  the ledger.
 - Round 1 spawns the reviewer in the background. That is deliberate: a
   foreground `Agent` result does not expose the agent id to the model,
   while a background result prints it. The main agent then calls
   `get_subagent_result` with `wait: true` to block for the answer.
 - Later rounds resume by id with `run_in_background: false`.
   `subagent_type` and `description` are required by the tool schema even
-  though resume ignores their values; only `prompt`, `max_turns` and
-  `run_in_background` apply. The same reviewer remembers its earlier
-  issues, which is what lets it judge a rebuttal.
-- Every round sends the full plan, not a diff.
-- The loop stops when the answer body, after the tool's wrapper, is exactly
-  `NO ISSUES`. A token inside a longer answer is an issue list. A malformed
-  answer gets one repair round, and a repair counts against the five-call
-  cap.
+  though resume ignores their values; `resume` is the id. Only `prompt`,
+  `max_turns` and `run_in_background` apply. The same reviewer remembers
+  its earlier IDs, which is what lets it judge a rebuttal.
+- Every round sends the full plan, the ledger, the owner decisions, the
+  changes since the last round, and the fixes or rebuttals. A rebuttal
+  counts only when its reason is checkable and holds against the plan or
+  local files.
+- The loop stops on `VERDICT: NO BLOCKERS`, not on zero issues. Owner
+  decisions are asked and recorded first. Open should-fix items and nits
+  are then either fixed or accepted as risks; an accepted item keeps its
+  ID and gains `[ACCEPTED-RISK]`. The five-call cap includes repair and
+  acceptance rounds.
+- Out-of-scope suggestions go to follow-ups and do not block. After round
+  1, a new nit in untouched text is a follow-up; a new blocker anywhere
+  still counts.
 - If the id is lost, the main agent restarts the review once from round 1
-  and says that the reviewer's memory is gone; a second loss stops the
-  loop. No handle is guessed and no fresh reviewer is spawned quietly.
+  and says that the reviewer's memory is gone; the restart resets the
+  ledger and the five-call budget. A second loss stops the loop.
 - No plan or review files. pi-subagents still writes its own session
   records and `.output` transcripts by default.
 

@@ -123,23 +123,32 @@ check is live.
   `opencode-go/hy4-flash`, a package badge, and no unavailable or fallback
   flag. Confirm that no project or global `plan-reviewer.md` shadows it.
 - Smoke: spawn the reviewer in the background, keep the `Agent ID` from the
-  result, and wait with `get_subagent_result`. Prompt it with "review this
-  plan: add a --dry-run flag to the CLI, no tests planned". A pass is a
-  numbered list or exactly `NO ISSUES`; which issues it finds is not part of
-  the pass.
-- Memory: resume the same agent with the plan unchanged and no fixes. It
-  must list the same complaints again; `NO ISSUES` on a plan it just
-  flagged means it is not reading its own history.
-- Good rebuttal: point at a plan step that already handles the issue. The
-  issue must disappear from the next list and the plan must be unchanged.
-- Bad rebuttal: claim a step exists when it does not, or cite a file:line
-  that says the opposite. The complaint must survive; if it vanishes, the
-  reviewer accepts anything it is told.
+  result, and wait with `get_subagent_result`. Give it a plan with one
+  obvious blocker and one nit. A pass is `VERDICT: BLOCKERS`, stable issue
+  IDs, and a severity per issue. Fix the blocker, resume, and a pass is
+  `VERDICT: NO BLOCKERS` with the nit still listed.
+- Memory: resume the same agent with the plan unchanged and no fixes. The
+  same IDs and severities must come back; `VERDICT: NO BLOCKERS` on a plan
+  it just flagged means it is not reading its own history.
+- Good rebuttal: point at a plan step or `file:line` that handles the
+  issue. The ID must move to `RESOLVED:` and the plan must be unchanged.
+- Bad rebuttal: claim a step exists when it does not, or cite a `file:line`
+  that says the opposite. The ID and severity must survive; if they vanish,
+  the reviewer accepts anything it is told.
+- Owner decision: the reviewer lists `OWNER-DECISION`; the main agent asks
+  the owner, records the answer in the plan, and resumes. The reviewer must
+  not reopen the recorded decision.
+- Accepted risk: the owner accepts a nit; the reviewer keeps its ID and
+  marks it `[ACCEPTED-RISK]` instead of removing it.
+- Scope: a `FOLLOW-UPS` item does not become a blocker and is not added to
+  the plan without the owner.
+- Restart: lose the id, restart once, and confirm the ledger resets and the
+  five-call budget is fresh; a second loss stops the loop.
 
 The main-agent behavior (background spawn for the id, `get_subagent_result`
-wait, resume fields, exact-answer check, five-call cap, restart rule) is
-prompt text in `prompts/plan-review.md`; nothing in the test suite can
-assert it.
+wait, resume fields, verdict check, ledger, owner decisions, acceptance,
+scope, five-call cap, restart rule) is prompt text in
+`prompts/plan-review.md`; nothing in the test suite can assert it.
 
 ## Unit tests
 
