@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const reviewPrompt = readFileSync(
-  new URL("../prompts/review-plan.md", import.meta.url),
+  new URL("../prompts/plan-review.md", import.meta.url),
   "utf8",
 );
 const reviewerAgent = readFileSync(
