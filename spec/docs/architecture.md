@@ -54,11 +54,11 @@ markdown title rule (ADR-0006), while the line cap still applies.
 `/plan-review` expands to a protocol the main agent follows. The loop is
 prompt-driven; no extension code runs it (ADR-0018).
 
-- The reviewer is `agents/plan-reviewer.md`, pinned to
-  `opencode-go/hy4-flash` with high thinking. Frontmatter wins over a model
-  passed to the `Agent` call. `prompt_mode: replace` keeps project
-  conventions out of its system prompt, and `max_turns: 30` bounds
-  exploration. There is no `tools:` line, so the reviewer gets the
+- The reviewer is `agents/plan-reviewer.md`. It has no model pin, so
+  `/plan-review` runs it on the main session's model; the loop does not pass
+  a model. `thinking: high`, `prompt_mode: replace`, and `max_turns: 30`
+  remain. `prompt_mode: replace` keeps project conventions out of its
+  system prompt. There is no `tools:` line, so the reviewer gets the
   session's tools; its read-only rule is a prompt rule, not a sandbox.
 - The reviewer answers with `VERDICT: ACCEPTED` or `VERDICT: CHANGES
   REQUIRED`, `DESIGN: OPEN` or `DESIGN: SETTLED`, the resolved issue IDs,

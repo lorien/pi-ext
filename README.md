@@ -7,7 +7,7 @@ A [pi](https://pi.dev) package hosting custom extensions and skills.
 - Extension `plan-mode` — a `/plan` toggle for a read-only exploring and
   analysis mode.
 - Prompt `/plan-review` — a review loop with the `plan-reviewer` subagent.
-- Subagent `plan-reviewer` — reviews a plan on `opencode-go/hy4-flash`.
+- Subagent `plan-reviewer` — reviews a plan on the main session's model.
 - Skills — none yet. Skills live in [`skills/`](./skills).
 
 The `zai_web_search` extension (live web search via the z.ai REST API) is
@@ -166,9 +166,10 @@ conversation. You type the command; the main agent does the rest.
 - The loop is read-only and allowed in plan mode. The chat echo is a compact
   summary; the full plan goes to the reviewer. The echo and round 1 happen
   in the same turn, so the echo is not a checkpoint.
-- The reviewer is pinned to `opencode-go/hy4-flash` with high thinking. Change
-  the model in [`agents/plan-reviewer.md`](./agents/plan-reviewer.md); a model
-  passed to the `Agent` call does not override the file.
+- The reviewer has no model pin. `/plan-review` does not pass a model, so it
+  runs on the main session's model. `thinking: high` still applies. Change
+  [`agents/plan-reviewer.md`](./agents/plan-reviewer.md) if you want a
+  different prompt or turn cap.
 - The reviewer follows an answer format the caller specifies; the v3 format
   is the default. A fresh reviewer can be given the issue ledger and reuses
   its IDs. It has 30 turns; a turn-limit cutoff is continued, not treated as

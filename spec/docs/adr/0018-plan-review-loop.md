@@ -1,8 +1,7 @@
 # ADR-0018: Plan review loop
 
 Date: 2026-12-10
-Status: accepted (revised 2026-12-11: plan-mode loop, compact echo,
-same-turn round 1)
+Status: accepted (revised 2026-12-11: reviewer inherits the main model)
 
 ## Context
 
@@ -40,15 +39,20 @@ A fourth real use happened in plan mode. `/plan-review` wrote an 85-line,
 plan mode as a block on the review; the retries were aborted by user
 messages. The echo also carried reviewer-only questions.
 
+The owner then asked for the reviewer to run on the same model as the main
+agent. The fixed `hy4-flash` pin was removed; the reviewer now inherits the
+parent session's model.
+
 ## Decision
 
 Ship `/plan-review` as a prompt template that the main agent follows. No
 extension code runs the loop.
 
-- The reviewer is the package agent `plan-reviewer`, pinned to
-  `opencode-go/hy4-flash` with high thinking, `prompt_mode: replace`, and
-  `max_turns: 30`. It has no tool allowlist; its read-only rule is a
-  prompt rule.
+- The reviewer is the package agent `plan-reviewer`. It has no model pin,
+  so `/plan-review` runs it on the main session's model. `thinking: high`,
+  `prompt_mode: replace`, and `max_turns: 30` remain. A direct `Agent` call
+  can still pass a model, but the loop does not. It has no tool allowlist;
+  its read-only rule is a prompt rule.
 - The reviewer answers with `VERDICT: ACCEPTED` or `VERDICT: CHANGES
   REQUIRED`, a `DESIGN: OPEN` or `DESIGN: SETTLED` line, the resolved
   IDs, blockers only, execution notes, owner decisions, answers to the
@@ -121,6 +125,9 @@ extension code runs the loop.
 - **Echo the full plan in chat.** The fourth run produced a 9.4 KB echo,
   included reviewer-only questions, and became a checkpoint. The full plan
   belongs in the `Agent` prompt.
+- **Pin a fixed reviewer model.** The original `hy4-flash` pin made the
+  reviewer independent by accident and diverged whenever the main model
+  changed. The owner wants the reviewer on the main session's model.
 - **Force every caller to the v3 format.** The rurex caller pinned v2 and
   rejected a valid v3 answer as malformed. A compatibility rule is cheaper
   than rewriting every caller before the agent can be used.
@@ -170,3 +177,6 @@ extension code runs the loop.
 - The plan-mode reminder can still dominate the template. The explicit
   "read-only and allowed" line is a prompt rule; if it is not enough, the
   plan-mode prompt needs its own line.
+- The reviewer now shares the main model's blind spots. That is the cost of
+  consistency; a different model was the original independence mechanism.
+- `thinking: high` is clamped if the main model does not support it.

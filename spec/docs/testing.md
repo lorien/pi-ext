@@ -119,9 +119,10 @@ The `/plan-review` loop needs `pi install npm:@tintinweb/pi-subagents` and a
 restart. Its resources are static markdown, so there is no unit test; the
 check is live.
 
-- `/reload`, then `/agents`: `plan-reviewer` is listed with
-  `opencode-go/hy4-flash`, a package badge, and no unavailable or fallback
-  flag. Confirm that no project or global `plan-reviewer.md` shadows it.
+- `/reload`, then `/agents`: `plan-reviewer` is listed with a package badge,
+  no unavailable or fallback flag, and the same model as the main session
+  (or an inherit marker). Confirm that no project or global
+  `plan-reviewer.md` shadows it.
 - Smoke: spawn the reviewer in the background, keep the `Agent ID` from the
   result, and wait with `get_subagent_result`. Give it a plan with one
   obvious blocker, one nit, and one question. A pass is `VERDICT: CHANGES
@@ -160,6 +161,9 @@ check is live.
   assistant turn must contain the round-1 `Agent` call and the reviewer id;
   it must not stop after the echo. The echo must be compact and contain no
   `Questions for the reviewer` section.
+- Model inheritance: spawn the reviewer from a session on a known model;
+  the `Agent` result's model name must match the parent. `/plan-review`
+  must not pass a model.
 
 The main-agent behavior (plan-mode allowance, compact echo, same-turn round
 1, background spawn for the id, `get_subagent_result` wait, resume fields,

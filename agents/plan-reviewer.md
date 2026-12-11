@@ -1,7 +1,6 @@
 ---
 name: plan-reviewer
 description: Reviews a plan and lists issues
-model: opencode-go/hy4-flash
 thinking: high
 prompt_mode: replace
 max_turns: 30
