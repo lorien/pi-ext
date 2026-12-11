@@ -60,9 +60,9 @@ not in `spec/docs/plan.md`, so there is no archived task record.
   freeze, execution notes, questions, and evidence rule.
 - `[acted]` README, architecture, and testing synced in the same change.
 - `[acted]` The v2 report's severity-calibration item is marked resolved.
-- `[open]` `spec/docs/testing.md` should use `grep -E` for the
-  local-content check; without it the command misses real absolute paths
-  and self-matches its own text in `var/`.
+- `[acted]` `spec/docs/testing.md` now uses `grep -rnE` for the
+  local-content check (2026-12-11); it catches real absolute paths and no
+  longer self-matches its own text in `var/`.
 
 ### Future-task notes
 

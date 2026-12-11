@@ -23,7 +23,7 @@ The repository is public and must not disclose machine-specific details;
 the rule is in `conventions.md`. Run:
 
 ```bash
-grep -rn \
+grep -rnE \
   -e '/home/[a-z0-9_-]+/' -e '/Users/[A-Za-z0-9_-]+/' \
   -e '/tmp/[a-z]' -e 'ssh-rs[a]' -e '-----BEGI[N]' \
   --exclude-dir=.git --exclude-dir=node_modules \

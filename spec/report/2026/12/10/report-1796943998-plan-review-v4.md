@@ -54,18 +54,19 @@ reviewed by `plan-reviewer` v3 before approving it. The work was not in
 - Turn-limit test: the agent has 30 turns and the prompt names both
   `pi-subagents` status-note families by the stable phrase `turn limit`.
   A live cutoff was not forced; that remains a manual check.
-- Strict local-content check clean. The documented command in
-  `spec/docs/testing.md` still lacks `grep -E`; that v3 follow-up remains.
+- Strict local-content check clean. The documented command was updated to
+  `grep -rnE` in this follow-up; the strict check prints nothing.
 
 ### Spec/ADR amendments
 
 - `[acted]` ADR-0018 revised in place with the caller-format override,
   30 turns, supplied ledger, and turn-limit continuation.
 - `[acted]` README, architecture, and testing synced in the same change.
-- No source-report marker was resolved by this change. The v3 report's
-  open items about prompt-only enforcement, reviewer judgment, execution
-  notes, model scoping, restart memory, owner-decision inference, and echo
-  drift remain open.
+- `[acted]` The v3 and v4 local-content grep items are marked `[acted]` by
+  this follow-up: `spec/docs/testing.md` now uses `grep -rnE`.
+- The other v3 open items about prompt-only enforcement, reviewer
+  judgment, execution notes, model scoping, restart memory,
+  owner-decision inference, and echo drift remain open.
 
 ### Future-task notes
 
@@ -80,9 +81,9 @@ reviewed by `plan-reviewer` v3 before approving it. The work was not in
   (`subq/subq-savant-latest`) with a `READY|CHANGES` vocabulary. This
   change makes the `plan-reviewer` compatible with such a caller, but it
   does not update that skill or its model choice.
-- `[open]` The documented local-content grep in `spec/docs/testing.md`
-  still lacks `-E`, so it misses real absolute paths and can self-match its
-  own text in `var/`. One-line fix, left as a follow-up from v3.
+- `[acted]` The documented local-content grep in `spec/docs/testing.md`
+  now uses `grep -rnE` (2026-12-11), so it catches real absolute paths and
+  no longer self-matches its own text in `var/`.
 - `[open]` The v3 limits remain: no tool sandbox, prompt-only enforcement,
   restart memory loss, `prompt_mode: replace` hiding AGENTS.md, possible
   owner-decision inference, and plan-echo drift.
