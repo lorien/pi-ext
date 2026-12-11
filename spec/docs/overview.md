@@ -29,7 +29,7 @@ source with no build step.
 - Documentation describes the intended design. Defects are recorded as
   tasks in `plan.md`, never described as design; see `conventions.md`.
 - Distribution is git-only. The package is installed from a local checkout
-  or from a git reference; it is not published to npm. The `/plan-review`
+  or from a git reference; it is not published to npm. The `/review-plan`
   loop needs `@tintinweb/pi-subagents`, which is a separate installed
   package, not a dependency of this one.
 
@@ -52,12 +52,12 @@ source with no build step.
   mode and reads its message texts from `plan-mode-prompt.txt` and
   `plan-mode-off-prompt.txt` beside it.
 - `agents/` — subagent definitions read by `@tintinweb/pi-subagents`.
-  `plan-reviewer.md` is the reviewer behind `/plan-review`; the package
+  `plan-reviewer.md` is the reviewer behind `/review-plan`; the package
   manifest declares the directory under `pi.subagents`. Package agents load
   only when pi-subagents is installed, and rank below every agent file in
   the project or agent directory.
-- `prompts/` — prompt templates exposed as slash commands. `plan-review.md`
-  is `/plan-review`; the manifest declares the directory under `pi.prompts`.
+- `prompts/` — prompt templates exposed as slash commands. `review-plan.md`
+  is `/review-plan`; the manifest declares the directory under `pi.prompts`.
 - `deprecated/` — extensions that are no longer shipped, kept for
   reference and re-enablement by hand. The pi manifest does not declare
   this directory, so nothing in it is loaded. It currently holds the

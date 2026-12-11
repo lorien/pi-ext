@@ -6,7 +6,7 @@ A [pi](https://pi.dev) package hosting custom extensions and skills.
 
 - Extension `plan-mode` — a `/plan` toggle for a read-only exploring and
   analysis mode.
-- Prompt `/plan-review` — a review loop with the `plan-reviewer` subagent.
+- Prompt `/review-plan` — a review loop with the `plan-reviewer` subagent.
 - Subagent `plan-reviewer` — reviews a plan on the main session's model.
 - Skills — none yet. Skills live in [`skills/`](./skills).
 
@@ -21,9 +21,9 @@ pi-ext/
 ├── package.json          # pi manifest (extensions, skills, prompts, agents)
 ├── tsconfig.json
 ├── agents/
-│   └── plan-reviewer.md  # subagent for /plan-review
+│   └── plan-reviewer.md  # subagent for /review-plan
 ├── prompts/
-│   └── plan-review.md    # the /plan-review prompt template
+│   └── review-plan.md    # the /review-plan prompt template
 ├── extensions/
 │   ├── plan-mode-guideline-off.txt
 │   ├── plan-mode-guideline-on.txt
@@ -59,7 +59,7 @@ pi install git:github.com/<you>/pi-ext
 
 After installing, run `/reload` (or restart pi) so the extensions load.
 
-The `/plan-review` loop additionally needs
+The `/review-plan` loop additionally needs
 [`@tintinweb/pi-subagents`](https://github.com/tintinweb/pi-subagents), which
 supplies the `Agent` tool and loads the package's subagent:
 
@@ -68,7 +68,7 @@ pi install npm:@tintinweb/pi-subagents
 ```
 
 It requires pi 1.1.0 or newer. Install it once, then restart pi. Without it,
-the other extensions and skills still load and `/plan-review` has no `Agent`
+the other extensions and skills still load and `/review-plan` has no `Agent`
 tool to call.
 
 ## Plan mode
@@ -152,7 +152,7 @@ the only way to change it. Some terminals and window managers intercept
 
 ## Plan review
 
-`/plan-review` runs a review loop over the plan you have just discussed in the
+`/review-plan` runs a review loop over the plan you have just discussed in the
 conversation. You type the command; the main agent does the rest.
 
 - The main agent echoes the plan with goal, in-scope and out-of-scope work,
@@ -166,7 +166,7 @@ conversation. You type the command; the main agent does the rest.
 - The loop is read-only and allowed in plan mode. The chat echo is a compact
   summary; the full plan goes to the reviewer. The echo and round 1 happen
   in the same turn, so the echo is not a checkpoint.
-- The reviewer has no model pin. `/plan-review` does not pass a model, so it
+- The reviewer has no model pin. `/review-plan` does not pass a model, so it
   runs on the main session's model. `thinking: high` still applies. Change
   [`agents/plan-reviewer.md`](./agents/plan-reviewer.md) if you want a
   different prompt or turn cap.

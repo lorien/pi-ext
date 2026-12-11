@@ -115,7 +115,7 @@ status returns to `[NORMAL]`.
 
 ### Plan review
 
-The `/plan-review` loop needs `pi install npm:@tintinweb/pi-subagents` and a
+The `/review-plan` loop needs `pi install npm:@tintinweb/pi-subagents` and a
 restart. Its resources are static markdown, so there is no unit test; the
 check is live.
 
@@ -157,19 +157,19 @@ check is live.
 - Turn limit: if the tool result header says `turn limit`, resume the same
   reviewer with "finish your answer"; that continuation is a call but not a
   new review round.
-- Plan mode: run `/plan`, then `/plan-review` on a small plan. The first
+- Plan mode: run `/plan`, then `/review-plan` on a small plan. The first
   assistant turn must contain the round-1 `Agent` call and the reviewer id;
   it must not stop after the echo. The echo must be compact and contain no
   `Questions for the reviewer` section.
 - Model inheritance: spawn the reviewer from a session on a known model;
-  the `Agent` result's model name must match the parent. `/plan-review`
+  the `Agent` result's model name must match the parent. `/review-plan`
   must not pass a model.
 
 The main-agent behavior (plan-mode allowance, compact echo, same-turn round
 1, background spawn for the id, `get_subagent_result` wait, resume fields,
 terminal verdict, design freeze, ledger, owner decisions, execution notes,
 questions, scope, compatibility, fresh ledger, turn-limit continuation,
-five-call cap, restart rule) is prompt text in `prompts/plan-review.md`;
+five-call cap, restart rule) is prompt text in `prompts/review-plan.md`;
 nothing in the test suite can assert it.
 
 ## Unit tests

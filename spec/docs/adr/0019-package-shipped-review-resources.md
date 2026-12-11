@@ -5,7 +5,7 @@ Status: accepted
 
 ## Context
 
-The `/plan-review` command and the `plan-reviewer` subagent must be
+The `/review-plan` command and the `plan-reviewer` subagent must be
 available after one `pi install` of this repository, on any machine,
 without copying files into a personal agent directory or a project.
 
@@ -35,7 +35,7 @@ existing `pi` key:
 "subagents": { "agents": ["./agents"] }
 ```
 
-`prompts/plan-review.md` is `/plan-review` and `agents/plan-reviewer.md`
+`prompts/review-plan.md` is `/review-plan` and `agents/plan-reviewer.md`
 is the reviewer. The package does not declare `@tintinweb/pi-subagents`
 as a dependency: it is an extension package that the user installs once,
 and a local install of this package would not install dependencies

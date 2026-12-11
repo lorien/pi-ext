@@ -33,7 +33,7 @@ split.
 Besides the extension, the package ships two resources declared under the
 same `pi` key:
 
-- `prompts/plan-review.md` is a prompt template exposed as `/plan-review`.
+- `prompts/review-plan.md` is a prompt template exposed as `/review-plan`.
 - `agents/plan-reviewer.md` is a subagent definition addressed as
   `plan-reviewer`.
 
@@ -51,11 +51,11 @@ markdown title rule (ADR-0006), while the line cap still applies.
 
 ## Plan review loop
 
-`/plan-review` expands to a protocol the main agent follows. The loop is
+`/review-plan` expands to a protocol the main agent follows. The loop is
 prompt-driven; no extension code runs it (ADR-0018).
 
 - The reviewer is `agents/plan-reviewer.md`. It has no model pin, so
-  `/plan-review` runs it on the main session's model; the loop does not pass
+  `/review-plan` runs it on the main session's model; the loop does not pass
   a model. `thinking: high`, `prompt_mode: replace`, and `max_turns: 30`
   remain. `prompt_mode: replace` keeps project conventions out of its
   system prompt. There is no `tools:` line, so the reviewer gets the

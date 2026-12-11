@@ -34,7 +34,7 @@ kept the prompt template it loaded at start. Both real reviews also hit the
 reviewer can be given a ledger, and a turn-limit cutoff is continued rather
 than repaired.
 
-A fourth real use happened in plan mode. `/plan-review` wrote an 85-line,
+A fourth real use happened in plan mode. `/review-plan` wrote an 85-line,
 9.4 KB plan echo and stopped. The model treated the echo as a checkpoint and
 plan mode as a block on the review; the retries were aborted by user
 messages. The echo also carried reviewer-only questions.
@@ -45,11 +45,11 @@ parent session's model.
 
 ## Decision
 
-Ship `/plan-review` as a prompt template that the main agent follows. No
+Ship `/review-plan` as a prompt template that the main agent follows. No
 extension code runs the loop.
 
 - The reviewer is the package agent `plan-reviewer`. It has no model pin,
-  so `/plan-review` runs it on the main session's model. `thinking: high`,
+  so `/review-plan` runs it on the main session's model. `thinking: high`,
   `prompt_mode: replace`, and `max_turns: 30` remain. A direct `Agent` call
   can still pass a model, but the loop does not. It has no tool allowlist;
   its read-only rule is a prompt rule.
@@ -59,7 +59,7 @@ extension code runs the loop.
   plan's questions, and out-of-scope follow-ups.
 - If the caller's prompt specifies an answer format or field names, the
   reviewer follows that format over the default v3 format. The v3 format
-  remains the default for `/plan-review`.
+  remains the default for `/review-plan`.
 - A fresh reviewer may be given a prior issue ledger. It reuses those IDs,
   treats the ledger as the prior list, and populates `RESOLVED` from it. A
   fresh reviewer with no ledger starts at I1.
