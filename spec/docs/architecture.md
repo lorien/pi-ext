@@ -72,6 +72,9 @@ prompt-driven; no extension code runs it (ADR-0018).
   chat echo is a compact summary; the full plan and reviewer questions go
   in the `Agent` prompt. The echo and round 1 are one turn, so the echo is
   not a checkpoint.
+- Every step in the user-facing plan and final report has a plain imperative
+  title. A code such as `S3` may follow the title but is never the only name.
+  The reviewer reports an unexplained code as a `SHOULD-FIX`.
 - Round 1 spawns the reviewer in the background. That is deliberate: a
   foreground `Agent` result does not expose the agent id to the model,
   while a background result prints it. The main agent then calls
@@ -144,7 +147,9 @@ call per turn, and the read-only reviewer rule are prompt rules.
   `plan-mode-off-prompt.txt`, `plan-mode-reminder.txt`, and
   `plan-mode-off-reminder.txt` beside the module; a missing or blank file
   fails the extension load instead of injecting nothing. See
-  `adr/0011-plan-mode-prompt-file.md`.
+  `adr/0011-plan-mode-prompt-file.md`. The prompt and the per-prompt
+  reminder also require plain step names: no `S1`/`S2` as the user-facing
+  name; a code may follow a title and must be defined at first use.
 - `context` keeps exactly one mode message per request — the newest of the
   type the applied mode calls for: the newest read-only message while the
   mode is applied (dropping off-notices and older reminders), the newest

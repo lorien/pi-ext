@@ -237,6 +237,15 @@ describe("shipped prompt files", () => {
   test("the off-reminder file loads with content", () => {
     assert.ok(loadPlanInstruction(offReminderFile).length > 0);
   });
+
+  test("the on-instruction and reminder carry the plain step-name rule", () => {
+    const on = loadPlanInstruction(onFile);
+    const reminder = loadPlanInstruction(reminderFile);
+    assert.match(on, /plain language/i);
+    assert.match(on, /S1/);
+    assert.match(reminder, /plain language/i);
+    assert.match(reminder, /S1/);
+  });
 });
 
 describe("resolveShortcut", () => {

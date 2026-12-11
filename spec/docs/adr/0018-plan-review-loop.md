@@ -1,7 +1,8 @@
 # ADR-0018: Plan review loop
 
 Date: 2026-12-10
-Status: accepted (revised 2026-12-11: reviewer inherits the main model)
+Status: accepted (revised 2026-12-11: reviewer inherits the main model;
+plain step names)
 
 ## Context
 
@@ -43,6 +44,11 @@ The owner then asked for the reviewer to run on the same model as the main
 agent. The fixed `hy4-flash` pin was removed; the reviewer now inherits the
 parent session's model.
 
+A fifth run exposed a presentation defect. The plan used `S1` through `S8`
+as the only step names; the owner could not tell what `S3` meant, and the
+main agent only explained after being asked. The owner called that a
+problem.
+
 ## Decision
 
 Ship `/review-plan` as a prompt template that the main agent follows. No
@@ -65,6 +71,11 @@ extension code runs the loop.
   fresh reviewer with no ledger starts at I1.
 - The loop is read-only analysis and is allowed while plan mode is active.
   The main agent does not wait for plan mode to be turned off.
+- Every step in the user-facing plan and final report has a plain imperative
+  title. A code such as `S3` may follow the title but is never the only
+  name; define it at first use. The reviewer reports an unexplained code as
+  a `[SHOULD-FIX]` and quotes the plain title. The plan-mode prompt and
+  reminder carry the same rule; ADR-0015 records the reminder clause.
 - The chat echo is a compact summary: goal, in scope, out of scope, step
   count, verification, and rollback. The full plan and the reviewer
   questions go in the `Agent` prompt. The echo does not include
@@ -122,6 +133,9 @@ extension code runs the loop.
 - **Wait for plan mode to be turned off.** The review loop is read-only.
   Waiting caused the main agent to stop after the echo and never call the
   reviewer.
+- **Use step codes as the primary names.** `S3` is short for the author and
+  meaningless to the owner. A code may be bookkeeping, never the user-facing
+  name.
 - **Echo the full plan in chat.** The fourth run produced a 9.4 KB echo,
   included reviewer-only questions, and became a checkpoint. The full plan
   belongs in the `Agent` prompt.
@@ -179,4 +193,6 @@ extension code runs the loop.
   plan-mode prompt needs its own line.
 - The reviewer now shares the main model's blind spots. That is the cost of
   consistency; a different model was the original independence mechanism.
+- Plain step titles make plans longer than codes. That is the cost of
+  comprehension; codes remain optional bookkeeping.
 - `thinking: high` is clamped if the main model does not support it.

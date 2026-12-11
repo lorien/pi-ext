@@ -1,7 +1,8 @@
 # ADR-0015: Plan mode per-prompt re-assertion
 
 Date: 2026-09-24
-Status: accepted (revised 2026-09-24: off-state re-assertion)
+Status: accepted (revised 2026-09-24: off-state re-assertion; 2026-12-11:
+plain step-name clause)
 
 ## Context
 
@@ -34,6 +35,9 @@ prompt, not only injected once at the transition.
   `customType: "plan-mode-context"`) on every later prompt while the mode
   stays applied. The reminder states explicitly that it repeats on every
   message and that a message without one does not mean the mode is off.
+- The reminder also carries one presentation clause: name plan steps in
+  plain language; do not use `S1`/`S2` as the user-facing name. This is
+  presentation content, not a mode-state signal.
 - After the mode has been applied at least once in the session, the off
   state is re-asserted the same way: the off reminder
   (`plan-mode-off-reminder.txt`, `customType: "plan-mode-off"`) is

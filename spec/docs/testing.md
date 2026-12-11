@@ -116,8 +116,9 @@ status returns to `[NORMAL]`.
 ### Plan review
 
 The `/review-plan` loop needs `pi install npm:@tintinweb/pi-subagents` and a
-restart. Its resources are static markdown, so there is no unit test; the
-check is live.
+restart. The model behavior has no unit test; the protocol checks are live.
+The static rule text is asserted by `test/review-resources.test.ts` and the
+plan-mode prompt tests.
 
 - `/reload`, then `/agents`: `plan-reviewer` is listed with a package badge,
   no unavailable or fallback flag, and the same model as the main session
@@ -161,16 +162,20 @@ check is live.
   assistant turn must contain the round-1 `Agent` call and the reviewer id;
   it must not stop after the echo. The echo must be compact and contain no
   `Questions for the reviewer` section.
+- Step names: a plan that uses a code like `S3` must give a plain title at
+  first use; the chat echo and final report use the titles. An unexplained
+  code is a reviewer `SHOULD-FIX`; the reviewer quotes the plain title.
 - Model inheritance: spawn the reviewer from a session on a known model;
   the `Agent` result's model name must match the parent. `/review-plan`
   must not pass a model.
 
-The main-agent behavior (plan-mode allowance, compact echo, same-turn round
-1, background spawn for the id, `get_subagent_result` wait, resume fields,
-terminal verdict, design freeze, ledger, owner decisions, execution notes,
-questions, scope, compatibility, fresh ledger, turn-limit continuation,
-five-call cap, restart rule) is prompt text in `prompts/review-plan.md`;
-nothing in the test suite can assert it.
+The main-agent behavior (plan-mode allowance, compact echo, plain step
+titles, same-turn round 1, background spawn for the id,
+`get_subagent_result` wait, resume fields, terminal verdict, design freeze,
+ledger, owner decisions, execution notes, questions, scope, compatibility,
+fresh ledger, turn-limit continuation, five-call cap, restart rule) is
+prompt text in `prompts/review-plan.md`; the static resource tests assert
+the rule text, not the model behavior.
 
 ## Unit tests
 

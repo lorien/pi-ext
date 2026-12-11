@@ -17,10 +17,13 @@ Protocol:
    of done, and optional questions for the reviewer. Owner decisions are
    only answers I actually gave, with the exact wording and date; do not turn
    a plan constraint or your own choice into an owner decision.
+   Every step has a plain imperative title in the full plan and in the final
+   report. A code such as `S3` may appear only after the title, never as the
+   only name; define it at first use if you use one.
    In the chat, write only a compact "Plan under review" summary: goal, in
-   scope, out of scope, step count, verification, and rollback. Do not repeat
-   the full plan in chat and do not include reviewer-only sections such as
-   "Questions for the reviewer".
+   scope, out of scope, the plain step titles, verification, and rollback.
+   Do not repeat the full plan in chat and do not include reviewer-only
+   sections such as "Questions for the reviewer".
    The echo is not a checkpoint: in the same turn, immediately make the
    round-1 `Agent` call from step 2, with the full plan and its questions in
    the prompt.
@@ -88,11 +91,12 @@ Protocol:
     memory of earlier rounds. A restart resets the ledger and gets a fresh
     five-call budget. If the id is lost again, stop and report; do not
     restart a second time.
-12. Final report: the final plan as it now stands; the resolved IDs; the
-    open blockers, execution notes, answers, and follow-ups; and what you
-    would do about anything unresolved. After the reviewer's last look you
-    may only fix wording, formatting, ordering or headings. Anything that
-    adds, removes or changes a step, a command, or what counts as done is not
-    cosmetic: report it in one line under the plan.
+12. Final report: the final plan as it now stands; use the plain step titles,
+    not codes. Include the resolved IDs, the open blockers, execution notes,
+    answers, and follow-ups, and what you would do about anything unresolved.
+    After the reviewer's last look you may only fix wording, formatting,
+    ordering or headings. Anything that adds, removes or changes a step, a
+    command, or what counts as done is not cosmetic: report it in one line
+    under the plan.
 
 Do not modify code. This loop changes the plan only.

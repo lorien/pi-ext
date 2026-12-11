@@ -120,6 +120,9 @@ agreeing on a plan before anything is changed.
   loading.
 - The mode is in memory only: restarting pi or resuming a session starts
   in normal mode.
+- Plans name steps in plain language. A code like `S1` is not a user-facing
+  name; if a code is used, it follows a plain title and is defined at first
+  use.
 - `bash` is not restricted, so plan mode is a guardrail, not a sandbox.
 - Tool-set deltas persist in the session transcript but the mode's flags do
   not; a resume heals the active set (configured `edit`/`write` lost to a
@@ -155,14 +158,17 @@ the only way to change it. Some terminals and window managers intercept
 `/review-plan` runs a review loop over the plan you have just discussed in the
 conversation. You type the command; the main agent does the rest.
 
-- The main agent echoes the plan with goal, in-scope and out-of-scope work,
-  owner decisions, steps, verification, rollback, definition of done, and
-  optional questions for the reviewer. It keeps a ledger of issue IDs across
-  rounds. The reviewer answers with `VERDICT: ACCEPTED` or `CHANGES
-  REQUIRED`, a design state, resolved IDs, blockers only, execution notes,
-  owner decisions, answers, and out-of-scope follow-ups. The main agent
-  amends the plan or gives a checkable reason, and the same reviewer looks
-  again. Because it is the same agent, it remembers its earlier complaints.
+- The main agent builds the full plan and sends it to the reviewer. In chat
+  it shows only a compact "Plan under review": goal, scope, the plain step
+  titles, verification, and rollback. Every step has a plain imperative
+  title; a code such as `S3` may appear only after the title, never as the
+  only name. The reviewer flags an unexplained code as a should-fix. It
+  keeps a ledger of issue IDs across rounds. The reviewer answers with
+  `VERDICT: ACCEPTED` or `CHANGES REQUIRED`, a design state,
+  resolved IDs, blockers only, execution notes, owner decisions, answers,
+  and out-of-scope follow-ups. The main agent amends the plan or gives a
+  checkable reason, and the same reviewer looks again. Because it is the
+  same agent, it remembers its earlier complaints.
 - The loop is read-only and allowed in plan mode. The chat echo is a compact
   summary; the full plan goes to the reviewer. The echo and round 1 happen
   in the same turn, so the echo is not a checkpoint.
