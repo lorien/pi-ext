@@ -1,8 +1,8 @@
 # ADR-0018: Plan review loop
 
 Date: 2026-12-10
-Status: accepted (revised 2026-12-10: caller formats, 30 turns, supplied
-ledger, turn-limit continuation)
+Status: accepted (revised 2026-12-11: plan-mode loop, compact echo,
+same-turn round 1)
 
 ## Context
 
@@ -35,6 +35,11 @@ kept the prompt template it loaded at start. Both real reviews also hit the
 reviewer can be given a ledger, and a turn-limit cutoff is continued rather
 than repaired.
 
+A fourth real use happened in plan mode. `/plan-review` wrote an 85-line,
+9.4 KB plan echo and stopped. The model treated the echo as a checkpoint and
+plan mode as a block on the review; the retries were aborted by user
+messages. The echo also carried reviewer-only questions.
+
 ## Decision
 
 Ship `/plan-review` as a prompt template that the main agent follows. No
@@ -54,6 +59,13 @@ extension code runs the loop.
 - A fresh reviewer may be given a prior issue ledger. It reuses those IDs,
   treats the ledger as the prior list, and populates `RESOLVED` from it. A
   fresh reviewer with no ledger starts at I1.
+- The loop is read-only analysis and is allowed while plan mode is active.
+  The main agent does not wait for plan mode to be turned off.
+- The chat echo is a compact summary: goal, in scope, out of scope, step
+  count, verification, and rollback. The full plan and the reviewer
+  questions go in the `Agent` prompt. The echo does not include
+  reviewer-only sections. The echo and the round-1 `Agent` call are one
+  turn; the echo is not a checkpoint.
 - `VERDICT: ACCEPTED` means no blockers remain, the design is settled,
   and the loop stops. Should-fix items and nits never justify another
   revision; they are `EXECUTION-NOTES` to carry into the run.
@@ -103,6 +115,12 @@ extension code runs the loop.
 - **Keep `NO BLOCKERS` with an acceptance round.** The second manual run
   plateaued at two or three non-blockers and kept producing revisions.
   The acceptance round itself creates another round.
+- **Wait for plan mode to be turned off.** The review loop is read-only.
+  Waiting caused the main agent to stop after the echo and never call the
+  reviewer.
+- **Echo the full plan in chat.** The fourth run produced a 9.4 KB echo,
+  included reviewer-only questions, and became a checkpoint. The full plan
+  belongs in the `Agent` prompt.
 - **Force every caller to the v3 format.** The rurex caller pinned v2 and
   rejected a valid v3 answer as malformed. A compatibility rule is cheaper
   than rewriting every caller before the agent can be used.
@@ -147,3 +165,8 @@ extension code runs the loop.
   into the plan, the reviewer can legitimately reopen it.
 - Execution notes can be forgotten. The final report and the execution
   report must carry them.
+- A compact echo hides plan detail from chat. The full plan remains in the
+  `Agent` prompt and the final report.
+- The plan-mode reminder can still dominate the template. The explicit
+  "read-only and allowed" line is a prompt rule; if it is not enough, the
+  plan-mode prompt needs its own line.

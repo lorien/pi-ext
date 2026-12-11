@@ -7,21 +7,23 @@ repeat until it accepts the plan or you stop on the round cap. Do not ask me
 to save anything and do not create plan or review files; the plan travels in
 the Agent prompt.
 
+This loop is read-only analysis and is allowed while plan mode is active.
+Do not stop after the plan echo and do not wait for plan mode to be turned
+off.
+
 Protocol:
-1. Write the plan from our conversation once in the chat as "Plan under
-   review" with these sections:
-   - Goal
-   - In scope
-   - Out of scope
-   - Owner decisions: only answers I actually gave in this conversation,
-     with the exact wording and date. Do not turn a plan constraint or your
-     own choice into an owner decision.
-   - Steps
-   - Verification
-   - Rollback
-   - Definition of done: tests, docs sync, report and markers, commit scope
-   - Questions for the reviewer: optional intent or design questions
-   That echo is for me; the reviewer also gets its own system prompt.
+1. Build the full plan internally from our conversation: goal, in scope,
+   out of scope, owner decisions, steps, verification, rollback, definition
+   of done, and optional questions for the reviewer. Owner decisions are
+   only answers I actually gave, with the exact wording and date; do not turn
+   a plan constraint or your own choice into an owner decision.
+   In the chat, write only a compact "Plan under review" summary: goal, in
+   scope, out of scope, step count, verification, and rollback. Do not repeat
+   the full plan in chat and do not include reviewer-only sections such as
+   "Questions for the reviewer".
+   The echo is not a checkpoint: in the same turn, immediately make the
+   round-1 `Agent` call from step 2, with the full plan and its questions in
+   the prompt.
 2. Round 1: call `Agent` with `subagent_type: "plan-reviewer"`,
    `description: "Plan review round 1"`, `run_in_background: true`, and a
    prompt carrying the full plan and its questions. Read the `Agent ID:` line

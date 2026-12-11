@@ -156,12 +156,17 @@ check is live.
 - Turn limit: if the tool result header says `turn limit`, resume the same
   reviewer with "finish your answer"; that continuation is a call but not a
   new review round.
+- Plan mode: run `/plan`, then `/plan-review` on a small plan. The first
+  assistant turn must contain the round-1 `Agent` call and the reviewer id;
+  it must not stop after the echo. The echo must be compact and contain no
+  `Questions for the reviewer` section.
 
-The main-agent behavior (background spawn for the id, `get_subagent_result`
-wait, resume fields, terminal verdict, design freeze, ledger, owner
-decisions, execution notes, questions, scope, compatibility, fresh ledger,
-turn-limit continuation, five-call cap, restart rule) is prompt text in
-`prompts/plan-review.md`; nothing in the test suite can assert it.
+The main-agent behavior (plan-mode allowance, compact echo, same-turn round
+1, background spawn for the id, `get_subagent_result` wait, resume fields,
+terminal verdict, design freeze, ledger, owner decisions, execution notes,
+questions, scope, compatibility, fresh ledger, turn-limit continuation,
+five-call cap, restart rule) is prompt text in `prompts/plan-review.md`;
+nothing in the test suite can assert it.
 
 ## Unit tests
 

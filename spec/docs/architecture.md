@@ -68,6 +68,10 @@ prompt-driven; no extension code runs it (ADR-0018).
 - If the caller specifies an answer format or field names, the reviewer
   follows the caller over the default v3 format. A fresh reviewer with a
   supplied ledger reuses its IDs and populates `RESOLVED` from the ledger.
+- The loop is read-only analysis and runs while plan mode is active. The
+  chat echo is a compact summary; the full plan and reviewer questions go
+  in the `Agent` prompt. The echo and round 1 are one turn, so the echo is
+  not a checkpoint.
 - Round 1 spawns the reviewer in the background. That is deliberate: a
   foreground `Agent` result does not expose the agent id to the model,
   while a background result prints it. The main agent then calls

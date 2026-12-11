@@ -163,6 +163,9 @@ conversation. You type the command; the main agent does the rest.
   owner decisions, answers, and out-of-scope follow-ups. The main agent
   amends the plan or gives a checkable reason, and the same reviewer looks
   again. Because it is the same agent, it remembers its earlier complaints.
+- The loop is read-only and allowed in plan mode. The chat echo is a compact
+  summary; the full plan goes to the reviewer. The echo and round 1 happen
+  in the same turn, so the echo is not a checkpoint.
 - The reviewer is pinned to `opencode-go/hy4-flash` with high thinking. Change
   the model in [`agents/plan-reviewer.md`](./agents/plan-reviewer.md); a model
   passed to the `Agent` call does not override the file.
