@@ -2,7 +2,7 @@
 
 Date: 2026-12-10
 Status: accepted (revised 2026-12-11: reviewer inherits the main model;
-plain step names)
+plain step names; revised 2026-12-13: every round resumes detached)
 
 ## Context
 
@@ -48,6 +48,14 @@ A fifth run exposed a presentation defect. The plan used `S1` through `S8`
 as the only step names; the owner could not tell what `S3` meant, and the
 main agent only explained after being asked. The owner called that a
 problem.
+
+A sixth real use exposed the round transport. Round 1 answers came back,
+then an interrupt during round 2 ended the loop with no plan and no text.
+The round ran the reviewer in the foreground, which ties it to the caller's
+tool-call abort signal: the interrupt killed the reviewer mid-answer, and
+the stopped run reached the model as a bare `No output.` with no status
+note, indistinguishable from an empty answer. Every round now resumes the
+reviewer detached and waits for it, as round 1 always did.
 
 ## Decision
 
@@ -102,11 +110,22 @@ extension code runs the loop.
   `get_subagent_result` with `wait: true` and treats the round as
   unfinished until the answer returns.
 - Later rounds resume the same reviewer by id with
-  `run_in_background: false`. `subagent_type` and `description` stay in
-  the call because the schema requires them, although resume ignores
-  their values. The shared session lets a resumed reviewer reuse its own
-  IDs and judge whether a rebuttal answered its earlier issue; a fresh
-  reviewer gets the same continuity from the caller-supplied ledger.
+  `run_in_background: true`, then wait for it the same way. Every round is
+  detached: a foreground resume would be bound to the caller's tool-call
+  abort signal, so one interrupt would kill the reviewer mid-answer.
+  `subagent_type` and `description` stay in the call because the schema
+  requires them, although resume ignores their values. The shared session
+  lets a resumed reviewer reuse its own IDs and judge whether a rebuttal
+  answered its earlier issue; a fresh reviewer gets the same continuity
+  from the caller-supplied ledger.
+- A wait is not an `Agent` call: it does not use the five-call budget and
+  is not a review round. If a wait is interrupted, the main agent waits
+  again for the same id. If the answer arrives as a completion
+  notification instead, it reads it in full with `get_subagent_result`
+  and judges that as the round's answer, without resuming again. An empty
+  answer, or one that reads `No output.`, is a missing answer rather than
+  a malformed one: read the run's status, and resume the same reviewer
+  when the run was stopped.
 - Every round carries the full plan, the ledger, the owner decisions,
   the questions, the design state, the changes since the last review,
   and the fixes or rebuttals.
@@ -149,6 +168,12 @@ extension code runs the loop.
   issues from scratch, cannot reuse IDs, and cannot tell whether a
   rebuttal answered the issue it raised. A fresh reviewer with a supplied
   ledger is supported.
+- **Keep later rounds in the foreground.** A blocking `Agent` call is the
+  shortest path to the answer, but it shares the caller's tool-call abort
+  signal, so one interrupt kills the reviewer mid-answer, and the stopped
+  result arrives as a bare `No output.` while a foreground spawn carries
+  an outcome note. A detached round costs one extra `get_subagent_result`
+  call and keeps the answer.
 - **A judge subagent for disputes.** The split in the first manual run
   was missing owner context, not tone. A judge would not have that
   context either. A recorded owner decision does.

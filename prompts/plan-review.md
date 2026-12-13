@@ -17,6 +17,8 @@ Protocol:
    of done, and optional questions for the reviewer. Owner decisions are
    only answers I actually gave, with the exact wording and date; do not turn
    a plan constraint or your own choice into an owner decision.
+   This shape applies only to the plan sent to the reviewer; after the
+   loop ends, plan normally and drop the review sections (step 12).
    Every step has a plain imperative title in the full plan and in the final
    report. A code such as `S3` may appear only after the title, never as the
    only name; define it at first use if you use one.
@@ -44,13 +46,25 @@ Protocol:
    prompt and keep the plan unchanged. Only an accepted fix changes the plan.
 4. Review rounds: call `Agent` with `resume: "<id>"`,
    `subagent_type: "plan-reviewer"`, `description: "Plan review round N"`,
-   and `run_in_background: false`. `subagent_type` and `description` are
-   required by the tool schema and ignored on resume; `resume` is the id and
-   is not ignored. The prompt carries the full current plan, the ledger, the
-   owner decisions, the reviewer questions, the current design state, a short
-   "Changes since last review", and the fixes or checkable rebuttals for
-   every open issue. Only `prompt`, `max_turns` and `run_in_background` apply
-   on resume; do not pass `model`, `thinking` or the isolation parameters.
+   and `run_in_background: true`. `subagent_type` and `description` are
+   required by the tool schema and ignored on resume; `resume` carries the id
+   and is the only way to continue an existing reviewer. `agent_id` is a
+   `get_subagent_result` parameter, not an `Agent` one, and a call that
+   passes it instead of `resume` is rejected. The prompt carries the full
+   current plan, the ledger, the owner decisions, the reviewer questions, the
+   current design state, a short "Changes since last review", and the fixes
+   or checkable rebuttals for every open issue. Only `prompt`, `max_turns`
+   and `run_in_background` apply on resume; do not pass `model`, `thinking`
+   or the isolation parameters. Then read the `Agent ID:` line from the
+   result, as in step 2, and call
+   `get_subagent_result({ agent_id: "<id>", wait: true })`. The round is not
+   finished until that call returns the reviewer's answer. A round runs
+   detached so that an interrupted wait cannot kill the reviewer: call the
+   wait again with the same id, and do not start another reviewer.
+   That wait is not an `Agent` call, does not use the five-call budget, and
+   is not a review round. If the answer arrives as a completion notification
+   instead, read it in full with `get_subagent_result` for that id, judge it
+   as the round's answer, and do not resume again for that round.
    One `Agent` call per turn. Do not batch rounds.
 5. A valid answer starts, after the tool's completion or header lines, with
    `VERDICT: CHANGES REQUIRED` or `VERDICT: ACCEPTED`, then `DESIGN: OPEN` or
@@ -60,9 +74,13 @@ Protocol:
    cut off, not malformed: resume the same reviewer with "finish your
    answer" before judging the format. A continuation counts as one `Agent`
    call but not as a new review round. Otherwise anything that does not match
-   the shape is malformed and gets the repair round. A round is one `Agent`
-   call. A review round carries the plan, ledger, fixes and rebuttals. A
-   repair round quotes the broken answer and asks for a complete answer. All
+   the shape is malformed and gets the repair round. An answer that is empty,
+   or that reads `No output.`, is not malformed but missing: read the run's
+   status with `get_subagent_result` for the same id, and if the run was
+   stopped, resume that same reviewer and ask for the answer. A round that
+   produced no answer does not count as a review round. A round is one
+   `Agent` call. A review round carries the plan, ledger, fixes and rebuttals.
+   A repair round quotes the broken answer and asks for a complete answer. All
    calls count, so the cap is five calls in total.
 6. Repair: if an answer is malformed and the tool header does not say
    `turn limit`, resume the same reviewer once with the broken answer quoted
@@ -98,5 +116,9 @@ Protocol:
     ordering or headings. Anything that adds, removes or changes a step, a
     command, or what counts as done is not cosmetic: report it in one line
     under the plan.
+    Whenever the loop ends, including an early stop on the round cap or a
+    malformed round, close the chat with one line, `Review loop closed.`,
+    then plan normally: do not carry the reviewer-only sections
+    (verification, rollback, definition of done) into later plans.
 
 Do not modify code. This loop changes the plan only.

@@ -79,11 +79,16 @@ prompt-driven; no extension code runs it (ADR-0018).
   foreground `Agent` result does not expose the agent id to the model,
   while a background result prints it. The main agent then calls
   `get_subagent_result` with `wait: true` to block for the answer.
-- Later rounds resume by id with `run_in_background: false`.
-  `subagent_type` and `description` are required by the tool schema even
-  though resume ignores their values; `resume` is the id. Only `prompt`,
-  `max_turns` and `run_in_background` apply. The same reviewer remembers
-  its earlier IDs, which is what lets it judge a rebuttal.
+- Later rounds resume the same reviewer by id with
+  `run_in_background: true` and then wait with `get_subagent_result`, so
+  every round runs detached. A foreground resume is bound to the caller's
+  tool-call abort signal: one interrupt kills the reviewer mid-answer, and
+  the stopped run reaches the model as a bare `No output.` with no status
+  note, which ended a real loop silently. `subagent_type` and `description`
+  are required by the tool schema even though resume ignores their values;
+  `resume` is the id. Only `prompt`, `max_turns` and `run_in_background`
+  apply. The same reviewer remembers its earlier IDs, which is what lets it
+  judge a rebuttal.
 - Every round sends the full plan, the ledger, the owner decisions, the
   questions, the design state, the changes since the last round, and the
   fixes or rebuttals. A rebuttal counts only when its reason is checkable

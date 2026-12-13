@@ -158,6 +158,10 @@ plan-mode prompt tests.
 - Turn limit: if the tool result header says `turn limit`, resume the same
   reviewer with "finish your answer"; that continuation is a call but not a
   new review round.
+- Interrupt: press Esc during a later round's wait. The reviewer must keep
+  running, its answer must arrive afterwards, and the loop must judge that
+  answer as the round's answer without spawning another reviewer or
+  restarting the ledger. A stopped run must be resumed, not judged empty.
 - Plan mode: run `/plan`, then `/plan-review` on a small plan. The first
   assistant turn must contain the round-1 `Agent` call and the reviewer id;
   it must not stop after the echo. The echo must be compact and contain no
@@ -170,12 +174,12 @@ plan-mode prompt tests.
   must not pass a model.
 
 The main-agent behavior (plan-mode allowance, compact echo, plain step
-titles, same-turn round 1, background spawn for the id,
-`get_subagent_result` wait, resume fields, terminal verdict, design freeze,
-ledger, owner decisions, execution notes, questions, scope, compatibility,
-fresh ledger, turn-limit continuation, five-call cap, restart rule) is
-prompt text in `prompts/plan-review.md`; the static resource tests assert
-the rule text, not the model behavior.
+titles, same-turn round 1, detached rounds for the id, the
+`get_subagent_result` wait, the interrupt recovery, resume fields, terminal
+verdict, design freeze, ledger, owner decisions, execution notes, questions,
+scope, compatibility, fresh ledger, turn-limit continuation, five-call cap,
+restart rule) is prompt text in `prompts/plan-review.md`; the static resource
+tests assert the rule text, not the model behavior.
 
 ## Unit tests
 
