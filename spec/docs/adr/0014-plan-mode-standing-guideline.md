@@ -1,7 +1,8 @@
 # ADR-0014: Plan-mode standing guideline and session-aware off state
 
 Date: 2026-09-24
-Status: accepted
+Status: accepted (revised 2026-12-17: execution instructions are answered
+with a plan, not a one-line refusal)
 
 ## Context
 
@@ -21,9 +22,10 @@ without touching the project.
   guideline in `systemPromptOptions.promptGuidelines`:
   - while the mode is applied — a read-only guideline that explicitly
     covers bash (no `sed -i`, `tee`, redirection, `mv`/`rm`, commits,
-    installs), states that an explicit user instruction to execute must be
-    declined in one line, and grants the **one write exception: the
-    project's `var/` directory** (notes, drafts, intermediate output);
+    installs), states that an instruction to execute must be answered by
+    presenting the plan for the requested change and waiting for approval
+    (not by a one-line refusal), and grants the **one write exception:
+    the project's `var/` directory** (notes, drafts, intermediate output);
   - after the first lift — an off-guideline ("you may create, edit, and
     delete files again … execute instead of proposing");
   - in a session where plan mode was never applied — no plan-mode prompt
